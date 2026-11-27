@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Events" };
 
 export default async function AdminEventsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: events } = await supabase
     .from("events")
     .select("*")

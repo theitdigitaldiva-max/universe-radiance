@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useCart } from "@/context/CartContext";
+import { InterestedButton } from "@/components/shop/InterestedButton";
 
 type Props = {
   productId: string;
-  slug: string;
   name: string;
   price: number;
   image: string;
@@ -13,37 +12,28 @@ type Props = {
   stock: number;
 };
 
-export function ProductPurchase({ productId, slug, name, price, image, sizes, stock }: Props) {
-  const [size, setSize] = useState(sizes[0] ?? "Standard");
+export function ProductPurchase({ productId, name, price, image, sizes, stock }: Props) {
+  const [size, setSize] = useState(sizes[0] ?? "");
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  const { addItem } = useCart();
   const inStock = stock > 0;
-
-  const handleAdd = () => {
-    if (!inStock) return;
-    addItem({ productId, slug, name, price, image, size, quantity, stock });
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 1800);
-  };
 
   return (
     <div className="space-y-5">
       <div>
         <span className="label-field">Bracelet Size</span>
         <div className="flex flex-wrap gap-2">
-          {sizes.map((s) => (
+          {sizes.map((item) => (
             <button
-              key={s}
+              key={item}
               type="button"
-              onClick={() => setSize(s)}
+              onClick={() => setSize(item)}
               className={`rounded-full border px-4 py-2 text-sm transition ${
-                size === s
+                size === item
                   ? "border-plum bg-plum text-ivory"
                   : "border-lavender bg-white text-charcoal hover:border-plum"
               }`}
             >
-              {s}
+              {item}
             </button>
           ))}
         </div>
@@ -55,7 +45,7 @@ export function ProductPurchase({ productId, slug, name, price, image, sizes, st
           <div className="flex items-center rounded-full border border-lavender bg-white">
             <button
               type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
               className="px-4 py-2 text-lg text-plum"
               aria-label="Decrease quantity"
             >
@@ -64,7 +54,7 @@ export function ProductPurchase({ productId, slug, name, price, image, sizes, st
             <span className="w-8 text-center text-sm font-medium">{quantity}</span>
             <button
               type="button"
-              onClick={() => setQuantity((q) => Math.min(stock || 99, q + 1))}
+              onClick={() => setQuantity((current) => Math.min(99, current + 1))}
               className="px-4 py-2 text-lg text-plum"
               aria-label="Increase quantity"
             >
@@ -77,18 +67,19 @@ export function ProductPurchase({ productId, slug, name, price, image, sizes, st
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        {inStock ? (
-          <button onClick={handleAdd} className="btn-primary flex-1 sm:flex-none">
-            {added ? "Added to Cart ✓" : "Add to Cart"}
-          </button>
-        ) : (
-          <a href="/customize" className="btn-primary flex-1 sm:flex-none">
-            Made to Order — Inquire
-          </a>
-        )}
-        <a href="/cart" className="btn-outline">Go to Cart</a>
-      </div>
+      <InterestedButton
+        productId={productId}
+        name={name}
+        price={price}
+        image={image}
+        sizes={sizes}
+        initialSize={size}
+        initialQuantity={quantity}
+        className="btn-primary w-full sm:w-auto"
+      />
+      <p className="text-xs leading-relaxed text-charcoal/50">
+        We will confirm availability and arrange payment personally. No online checkout is required.
+      </p>
     </div>
   );
 }

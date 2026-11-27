@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { productImage } from "@/lib/data";
 import { formatPeso } from "@/lib/utils";
-import { AddToCartButton } from "./AddToCartButton";
+import { InterestedButton } from "./InterestedButton";
 
 export function ProductCard({ product }: { product: Product }) {
   const image = productImage(product);
@@ -63,14 +63,13 @@ export function ProductCard({ product }: { product: Product }) {
           <Link href={`/product/${product.slug}`} className="btn-primary flex-1 !py-2 text-xs">
             View Details
           </Link>
-          <AddToCartButton
+          <InterestedButton
             productId={product.id}
-            slug={product.slug}
             name={product.name}
             price={product.price}
             image={image}
-            size={product.sizes[0] ?? "Standard"}
-            stock={product.stock}
+            sizes={product.sizes}
+            className="btn-outline flex-1 !px-3 !py-2 text-xs"
           />
         </div>
       </div>

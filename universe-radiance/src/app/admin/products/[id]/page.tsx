@@ -9,14 +9,15 @@ export const dynamic = "force-dynamic";
 export default async function EditProductPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createClient();
+  const { id } = await params;
+  const supabase = await createClient();
   const [{ data: product }, { data: categories }] = await Promise.all([
     supabase
       .from("products")
       .select("*, product_images(*)")
-      .eq("id", params.id)
+      .eq("id", id)
       .single(),
     supabase.from("categories").select("*").order("sort_order", { ascending: true }),
   ]);

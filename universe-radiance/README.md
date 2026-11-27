@@ -2,22 +2,22 @@
 
 Premium gemstone jewelry e-commerce site — **Every Season Has a Story.**
 
-Built with **Next.js 14 (App Router) · React · TypeScript · Tailwind CSS · Supabase · Vercel**.
+Built with **Next.js 15 (App Router) · React · TypeScript · Tailwind CSS · Supabase · Vercel**.
 
 ## What's inside
 
 **Storefront**
 - Homepage: announcement bar, hero, intro, featured collections, search & discover, new arrivals, bestsellers, custom-order promo, about, testimonials, events, contact CTA, Instagram grid, footer
 - `/shop` — product listing with filters (category, gemstone, color, price range, availability) + search + sorting
-- `/product/[slug]` — gallery, price, description, gemstone symbolism, size & quantity selection, stock status, related products, customer reviews (submit + moderation)
-- `/cart` + `/checkout` — order **request** flow. No online payment: orders are confirmed personally (GCash/bank transfer/meet-up arranged off-site)
+- `/product/[slug]` — gallery, price, description, gemstone symbolism, size & quantity selection, stock status, **Interested** inquiry form, related products, and moderated customer comments/reviews with optional ratings
+- No cart, checkout, or online payment. Customers send an interest request and the shop follows up personally.
 - `/customize` — bespoke bracelet request form
 - `/about`, `/events`, `/contact` — inquiry form
 
 **Admin** (`/admin`, password-protected via Supabase Auth)
 - Dashboard with stats (pending orders, inquiries, custom requests, revenue)
 - Products: full CRUD, prices, inventory, flags, image upload to Supabase Storage
-- Categories, Orders (status + payment tracking + shipping fee), Inquiries, Custom Requests, Reviews moderation, Events, Site Content + Testimonials
+- Categories, historical Orders, Inquiries (including product interest), Custom Requests, Comments & Reviews moderation, Events, Site Content + Testimonials
 
 ## One-time setup (Supabase)
 
@@ -25,11 +25,12 @@ Built with **Next.js 14 (App Router) · React · TypeScript · Tailwind CSS · S
 2. In the project dashboard, click **SQL Editor** (icon in the left sidebar) → **+ New query**.
 3. Open `supabase/schema.sql` from this project, copy the entire file, paste into the query editor, click **RUN**.
 4. Click **+ New query** again, open `supabase/seed.sql`, copy everything, paste, click **RUN**. (This loads the 10 starter products, categories, testimonials, events, and site text.)
-5. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
+5. Existing projects must also run `supabase/migrations/20261127000000_interest_and_moderation.sql` once in the SQL Editor. It adds product-interest fields, optional ratings, moderation statuses, and tighter RLS policies without deleting existing data.
+6. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
    - Copy the **Project URL** (looks like `https://abcdefghij.supabase.co`)
    - Copy the **Publishable key** (`sb_publishable_...`)
    - Copy the **Secret key** (`sb_secret_...`) for server-only admin features; never expose it in browser code
-6. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
+7. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
 
 The app retains the legacy environment-variable names for deployment compatibility, but their values must be the new publishable and secret keys. Do not use the retired `anon` or `service_role` JWT keys.
 
@@ -40,10 +41,10 @@ The app retains the legacy environment-variable names for deployment compatibili
 3. Click **Add New...** → **Project** → **Import** the GitHub repository.
 4. Vercel auto-detects Next.js — no build settings to change.
 5. Before deploying, open **Environment Variables** and add:
-   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL from step 5 above
+   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL from step 6 above
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = your Publishable key (`sb_publishable_...`); the variable name is retained for compatibility
    - `SUPABASE_SERVICE_ROLE_KEY` = your Secret key (`sb_secret_...`), server-only; the variable name is retained for compatibility
-   - `RESEND_API_KEY` = your Resend sending key for inquiry/order email notifications
+   - `RESEND_API_KEY` = your Resend sending key for inquiry, product-interest, and comment/review email notifications
 6. Click **Deploy**. First build takes ~2 minutes.
 7. Your site is live at `https://your-project.vercel.app`. In **Settings → Domains** you can add a custom domain later.
 
@@ -59,13 +60,14 @@ Open http://localhost:3000 — the storefront works immediately with your Supaba
 
 ## Day-to-day use
 
-- **Manage the store:** visit `your-site.vercel.app/admin` and log in with the user you created in step 6.
+- **Manage the store:** visit `your-site.vercel.app/admin` and log in with the user you created in step 7.
 - **Edit anything:** announcement bar, hero text, about copy, contact details → Admin → Site Content.
 - **Add products:** Admin → Products → New Product → upload photos from your device.
-- **New order request:** appears in Admin → Orders → open it, set status, add shipping fee, mark paid, record payment method.
-- **Customer messages:** Admin → Inquiries. **Bespoke requests:** Admin → Custom Requests.
+- **Product interest:** appears in Admin → Inquiries with the product, size, quantity, and customer contact details.
+- **Comments and reviews:** appear in Admin → Comments & Reviews as Pending Approval. Approve, edit, reject, unpublish, or delete them; only approved submissions appear on product pages.
+- **Historical orders:** remain available in Admin → Orders. New storefront orders are disabled.
 
 ## Notes
 
 - Product/order photos seeded under `public/images` are cropped from your Instagram posts and can be replaced via the admin image uploader.
-- Row Level Security is enabled: visitors can read the catalog and submit orders/reviews/messages, but only your signed-in admin account can manage data.
+- Row Level Security is enabled: visitors can read the catalog and submit inquiries or pending comments/reviews, but only recognized admin accounts can manage data. Public review inserts cannot approve themselves, and public order creation is disabled.

@@ -91,6 +91,10 @@ create table if not exists public.inquiries (
   phone text,
   subject text,
   message text not null,
+  product_id uuid references public.products(id) on delete set null,
+  product_name text,
+  size text,
+  quantity int not null default 1 check (quantity between 1 and 99),
   status text not null default 'new' check (status in ('new','replied','closed')),
   created_at timestamptz not null default now()
 );
@@ -115,11 +119,13 @@ create table if not exists public.reviews (
   id uuid primary key default uuid_generate_v4(),
   product_id uuid not null references public.products(id) on delete cascade,
   author_name text not null,
-  rating int not null check (rating between 1 and 5),
+  rating int check (rating between 1 and 5),
   title text,
   body text not null,
   approved boolean not null default false,
-  created_at timestamptz not null default now()
+  moderation_status text not null default 'pending' check (moderation_status in ('pending','approved','rejected','unpublished')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists reviews_product_idx on public.reviews(product_id);
@@ -166,9 +172,8 @@ on conflict (id) do nothing;
 
 -- ============================================================
 -- Row Level Security
--- Public can READ published data. Anyone can SUBMIT orders,
--- inquiries, customization requests and reviews.
--- Any SIGNED-IN user (the owner) can manage everything.
+-- Public can READ published data. Anyone can SUBMIT inquiries,
+-- customization requests and pending reviews. Only admins can write.
 -- ============================================================
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
@@ -184,7 +189,10 @@ alter table public.site_content enable row level security;
 
 create or replace function public.is_signed_in()
 returns boolean language sql stable as
-$$ select auth.role() = 'authenticated' $$;
+$$ select auth.role() = 'authenticated' and (
+  lower(coalesce(auth.jwt() ->> 'email', '')) = 'theitdigitaldiva@gmail.com'
+  or auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'
+) $$;
 
 -- categories
 create policy "categories public read" on public.categories for select using (true);
@@ -198,24 +206,22 @@ create policy "products admin write" on public.products for all to authenticated
 create policy "product images public read" on public.product_images for select using (true);
 create policy "product images admin write" on public.product_images for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
--- orders: customer inserts, only admin reads/updates
-create policy "orders public insert" on public.orders for insert to anon, authenticated with check (true);
+-- orders: admin only; the storefront no longer creates orders
 create policy "orders admin all" on public.orders for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
-create policy "order items public insert" on public.order_items for insert to anon, authenticated with check (true);
 create policy "order items admin all" on public.order_items for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- inquiries
-create policy "inquiries public insert" on public.inquiries for insert to anon, authenticated with check (true);
+create policy "inquiries public insert" on public.inquiries for insert to anon, authenticated with check (status = 'new' and quantity between 1 and 99);
 create policy "inquiries admin all" on public.inquiries for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- customization requests
-create policy "customization public insert" on public.customization_requests for insert to anon, authenticated with check (true);
+create policy "customization public insert" on public.customization_requests for insert to anon, authenticated with check (status = 'new');
 create policy "customization admin all" on public.customization_requests for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
--- reviews: anyone submits, public sees approved only, admin moderates
-create policy "reviews public read approved" on public.reviews for select using (approved = true or public.is_signed_in());
-create policy "reviews public insert" on public.reviews for insert to anon, authenticated with check (true);
+-- reviews: anyone submits pending content, public sees approved only, admins moderate
+create policy "reviews public read approved" on public.reviews for select using ((approved = true and moderation_status = 'approved') or public.is_signed_in());
+create policy "reviews public insert pending" on public.reviews for insert to anon, authenticated with check (approved = false and moderation_status = 'pending');
 create policy "reviews admin all" on public.reviews for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- testimonials
@@ -232,9 +238,9 @@ create policy "site content admin write" on public.site_content for all to authe
 
 -- storage: public read, signed-in upload/update/delete
 create policy "images public read" on storage.objects for select using (bucket_id = 'images');
-create policy "images admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'images');
-create policy "images admin update" on storage.objects for update to authenticated using (bucket_id = 'images');
-create policy "images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'images');
+create policy "images admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_signed_in());
+create policy "images admin update" on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_signed_in()) with check (bucket_id = 'images' and public.is_signed_in());
+create policy "images admin delete" on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_signed_in());
 
 -- ---------- updated_at trigger ----------
 create or replace function public.touch_updated_at()
@@ -254,3 +260,6 @@ create trigger orders_touch before update on public.orders for each row execute 
 
 drop trigger if exists site_content_touch on public.site_content;
 create trigger site_content_touch before update on public.site_content for each row execute function public.touch_updated_at();
+
+drop trigger if exists reviews_touch on public.reviews;
+create trigger reviews_touch before update on public.reviews for each row execute function public.touch_updated_at();

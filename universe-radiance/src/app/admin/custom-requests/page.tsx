@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Custom Requests" };
 
 export default async function AdminCustomRequestsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: requests } = await supabase
     .from("customization_requests")
     .select("*")

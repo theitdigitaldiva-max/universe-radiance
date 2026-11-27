@@ -12,12 +12,12 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = headers().get("x-pathname") ?? "";
+  const pathname = (await headers()).get("x-pathname") ?? "";
 
   if (!user && pathname !== "/admin/login") redirect("/admin/login");
 
@@ -40,7 +40,7 @@ export default async function AdminLayout({
     await Promise.all([
       supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-      supabase.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
+      supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending"),
     ]);
 
   const badges: Record<string, number | null> = {

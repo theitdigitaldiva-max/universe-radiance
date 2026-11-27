@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin Dashboard" };
 
 export default async function AdminDashboardPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const [
     { count: productCount },
@@ -26,7 +26,7 @@ export default async function AdminDashboardPage() {
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("customization_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending"),
     supabase.from("orders").select("total").eq("payment_status", "paid").neq("status", "cancelled"),
     supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(5),
     supabase.from("inquiries").select("*").order("created_at", { ascending: false }).limit(5),
@@ -39,7 +39,7 @@ export default async function AdminDashboardPage() {
     { label: "Pending Orders", value: pendingOrders ?? 0, sub: "awaiting confirmation", href: "/admin/orders" },
     { label: "New Inquiries", value: newInquiries ?? 0, sub: "unread messages", href: "/admin/inquiries" },
     { label: "Custom Requests", value: newCustomRequests ?? 0, sub: "new design requests", href: "/admin/custom-requests" },
-    { label: "Reviews to Approve", value: pendingReviews ?? 0, sub: "pending moderation", href: "/admin/reviews" },
+    { label: "Comments to Approve", value: pendingReviews ?? 0, sub: "pending moderation", href: "/admin/reviews" },
     { label: "Collected Revenue", value: formatPeso(revenue), sub: "paid orders", href: "/admin/orders" },
   ];
 

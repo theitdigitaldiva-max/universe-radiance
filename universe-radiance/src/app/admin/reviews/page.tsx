@@ -4,10 +4,10 @@ import type { Review } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Reviews" };
+export const metadata = { title: "Comments & Reviews" };
 
 export default async function AdminReviewsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("reviews")
     .select("*, products(name)")
@@ -15,15 +15,17 @@ export default async function AdminReviewsPage() {
     .order("created_at", { ascending: false });
 
   const reviews: Review[] = (data ?? []).map(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    ({ products, ...review }: { products?: { name: string } } & Review) => review as Review
+    ({ products, ...review }: { products?: { name: string } | null } & Review) => ({
+      ...review,
+      product_name: products?.name ?? null,
+    })
   );
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-charcoal">Reviews</h1>
+      <h1 className="font-serif text-3xl text-charcoal">Comments & Reviews</h1>
       <p className="mt-1 text-sm text-charcoal/60">
-        Reviews submitted by customers appear on product pages after you approve them.
+        Approve, edit, reject, unpublish, or delete customer submissions. Only approved comments and reviews appear publicly.
       </p>
       <div className="mt-6">
         <ReviewManager reviews={reviews} />

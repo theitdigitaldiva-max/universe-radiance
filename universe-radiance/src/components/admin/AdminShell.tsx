@@ -13,7 +13,7 @@ const LINKS = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/inquiries", label: "Inquiries" },
   { href: "/admin/custom-requests", label: "Custom Requests" },
-  { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/reviews", label: "Comments & Reviews" },
   { href: "/admin/events", label: "Events" },
   { href: "/admin/content", label: "Site Content" },
   { href: "/admin/settings", label: "Settings" },

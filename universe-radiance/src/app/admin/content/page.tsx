@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Site Content" };
 
 export default async function AdminContentPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: contentRows }, { data: testimonials }] = await Promise.all([
     supabase.from("site_content").select("key, value"),
     supabase.from("testimonials").select("*").order("sort_order", { ascending: true }),

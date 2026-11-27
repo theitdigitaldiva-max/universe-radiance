@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Manage Products" };
 
 export default async function AdminProductsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: products } = await supabase
     .from("products")
     .select("*, category:categories(name), product_images(url, sort_order)")

@@ -41,11 +41,14 @@ export type Review = {
   id: string;
   product_id: string;
   author_name: string;
-  rating: number;
+  rating: number | null;
   title: string | null;
   body: string;
   approved: boolean;
+  moderation_status: "pending" | "approved" | "rejected" | "unpublished";
   created_at: string;
+  updated_at: string;
+  product_name?: string | null;
 };
 
 export type Testimonial = {
@@ -113,6 +116,10 @@ export type Inquiry = {
   phone: string | null;
   subject: string | null;
   message: string;
+  product_id: string | null;
+  product_name: string | null;
+  size: string | null;
+  quantity: number;
   status: "new" | "replied" | "closed";
   created_at: string;
 };
@@ -132,14 +139,3 @@ export type CustomizationRequest = {
 };
 
 export type SiteContentMap = Record<string, string>;
-
-export type CartItem = {
-  productId: string;
-  slug: string;
-  name: string;
-  price: number;
-  image: string;
-  size: string;
-  quantity: number;
-  stock: number;
-};

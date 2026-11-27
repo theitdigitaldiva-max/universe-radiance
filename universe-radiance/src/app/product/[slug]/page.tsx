@@ -18,18 +18,20 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
   return { title: product?.name ?? "Product" };
 }
 
 export default async function ProductPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const product = await getProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
   const [reviews, related] = await Promise.all([
@@ -104,7 +106,6 @@ export default async function ProductPage({
           <div className="mt-7">
             <ProductPurchase
               productId={product.id}
-              slug={product.slug}
               name={product.name}
               price={product.price}
               image={image}

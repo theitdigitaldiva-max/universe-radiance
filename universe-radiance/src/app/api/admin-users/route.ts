@@ -14,7 +14,7 @@ function serviceClient() {
 }
 
 async function requireSuperadmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

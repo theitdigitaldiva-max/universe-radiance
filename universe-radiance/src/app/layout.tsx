@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
-import { CartProvider } from "@/context/CartContext";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -37,24 +36,22 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const content = await getSiteContent();
-  const pathname = headers().get("x-pathname") ?? "";
+  const pathname = (await headers()).get("x-pathname") ?? "";
   const isAdmin = pathname.startsWith("/admin");
 
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
       <body>
-        <CartProvider>
-          {isAdmin ? (
-            children
-          ) : (
-            <>
-              <AnnouncementBar text={content["announcement_text"] ?? ""} />
-              <Navbar />
-              <main className="min-h-[60vh]">{children}</main>
-              <Footer content={content} />
-            </>
-          )}
-        </CartProvider>
+        {isAdmin ? (
+          children
+        ) : (
+          <>
+            <AnnouncementBar text={content["announcement_text"] ?? ""} />
+            <Navbar />
+            <main className="min-h-[60vh]">{children}</main>
+            <Footer content={content} />
+          </>
+        )}
       </body>
     </html>
   );

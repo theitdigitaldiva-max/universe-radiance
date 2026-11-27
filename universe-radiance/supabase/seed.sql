@@ -98,8 +98,7 @@ values
   ((select id from p where slug='intention-stack-mixed-gemstone'), '/images/shop-interior.jpg', 'Universe Radiance pop-up display', 2),
   ((select id from p where slug='carnelian-wire-wrapped-ring'), '/images/product-citrine-carnelian.jpg', 'Wire-wrapped carnelian ring', 1),
   ((select id from p where slug='moonstone-glow'), '/images/product-wrist-stack.jpg', 'Pale gemstone bracelet detail', 1),
-  ((select id from p where slug='aventurine-luck'), '/images/product-boxes.jpg', 'Green aventurine bracelets in display box', 1)
-where exists (select 1 from p);
+  ((select id from p where slug='aventurine-luck'), '/images/product-boxes.jpg', 'Green aventurine bracelets in display box', 1);
 
 -- ---------- testimonials ----------
 insert into public.testimonials (author_name, location, quote, rating, sort_order)
@@ -120,8 +119,8 @@ on conflict do nothing;
 with p as (select id, slug from public.products)
 insert into public.reviews (product_id, author_name, rating, title, body, approved)
 values
-  ((select id from p where slug='sunrise-courage-citrine-carnelian'), 'Jasmine', 5, 'My favorite combination', 'The colors are even prettier in person and the meaning behind the stones makes it so special. One of my favorite combinations, truly.'),
-  ((select id from p where slug='freshwater-pearl-classic'), 'Camille', 5, 'Timeless', 'The pearls are gorgeous and the knotting feels so well made. Worth every peso.')
+  ((select id from p where slug='sunrise-courage-citrine-carnelian'), 'Jasmine', 5, 'My favorite combination', 'The colors are even prettier in person and the meaning behind the stones makes it so special. One of my favorite combinations, truly.', true),
+  ((select id from p where slug='freshwater-pearl-classic'), 'Camille', 5, 'Timeless', 'The pearls are gorgeous and the knotting feels so well made. Worth every peso.', true)
 on conflict do nothing;
 
 -- ---------- site content ----------

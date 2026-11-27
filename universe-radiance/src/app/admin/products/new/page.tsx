@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "New Product" };
 
 export default async function NewProductPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: categories } = await supabase
     .from("categories")
     .select("*")

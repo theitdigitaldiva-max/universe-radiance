@@ -27,7 +27,6 @@ export function Footer({ content }: { content: Record<string, string> }) {
             <li><Link href="/shop" className="hover:text-gold">All Bracelets</Link></li>
             <li><Link href="/shop?sort=price_asc" className="hover:text-gold">Shop by Price</Link></li>
             <li><Link href="/customize" className="hover:text-gold">Custom Orders</Link></li>
-            <li><Link href="/cart" className="hover:text-gold">Your Cart</Link></li>
           </ul>
         </div>
 

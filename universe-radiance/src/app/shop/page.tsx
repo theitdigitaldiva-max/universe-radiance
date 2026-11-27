@@ -17,17 +17,18 @@ const asString = (v: string | string[] | undefined) =>
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams: Promise<SearchParams>;
 }) {
+  const resolvedSearchParams = await searchParams;
   const filters: FilterValues = {
-    category: asString(searchParams.category),
-    gemstone: asString(searchParams.gemstone),
-    color: asString(searchParams.color),
-    minPrice: asString(searchParams.minPrice),
-    maxPrice: asString(searchParams.maxPrice),
-    availability: asString(searchParams.availability),
-    sort: asString(searchParams.sort),
-    q: asString(searchParams.q),
+    category: asString(resolvedSearchParams.category),
+    gemstone: asString(resolvedSearchParams.gemstone),
+    color: asString(resolvedSearchParams.color),
+    minPrice: asString(resolvedSearchParams.minPrice),
+    maxPrice: asString(resolvedSearchParams.maxPrice),
+    availability: asString(resolvedSearchParams.availability),
+    sort: asString(resolvedSearchParams.sort),
+    q: asString(resolvedSearchParams.q),
   };
 
   const [categories, products] = await Promise.all([

@@ -9,7 +9,7 @@ import type {
 } from "@/lib/types";
 
 export async function getSiteContent(): Promise<SiteContentMap> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase.from("site_content").select("key, value");
   const map: SiteContentMap = {};
   (data ?? []).forEach((row: { key: string; value: string }) => {
@@ -19,7 +19,7 @@ export async function getSiteContent(): Promise<SiteContentMap> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("categories")
     .select("*")
@@ -30,7 +30,7 @@ export async function getCategories(): Promise<Category[]> {
 const PRODUCT_SELECT = "*, category:categories(*), product_images(*)" as const;
 
 export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -42,7 +42,7 @@ export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
 }
 
 export async function getNewArrivals(limit = 4): Promise<Product[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -54,7 +54,7 @@ export async function getNewArrivals(limit = 4): Promise<Product[]> {
 }
 
 export async function getBestsellers(limit = 4): Promise<Product[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -77,7 +77,7 @@ export type ShopFilters = {
 };
 
 export async function getProducts(filters: ShopFilters): Promise<Product[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   let query = supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -128,7 +128,7 @@ export async function getProducts(filters: ShopFilters): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -139,12 +139,13 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getApprovedReviews(productId: string): Promise<Review[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("reviews")
     .select("*")
     .eq("product_id", productId)
     .eq("approved", true)
+    .eq("moderation_status", "approved")
     .order("created_at", { ascending: false });
   return (data ?? []) as Review[];
 }
@@ -153,7 +154,7 @@ export async function getRelatedProducts(
   product: Product,
   limit = 4
 ): Promise<Product[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   let query = supabase
     .from("products")
     .select(PRODUCT_SELECT)
@@ -172,7 +173,7 @@ export async function getRelatedProducts(
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("testimonials")
     .select("*")
@@ -182,7 +183,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function getEvents(): Promise<ShopEvent[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("events")
     .select("*")
