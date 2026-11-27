@@ -5,6 +5,7 @@ export type Category = {
   description: string | null;
   image_url: string | null;
   sort_order: number;
+  archived_at?: string | null;
 };
 
 export type ProductImage = {
@@ -13,6 +14,7 @@ export type ProductImage = {
   url: string;
   alt: string | null;
   sort_order: number;
+  archived_at?: string | null;
 };
 
 export type Product = {
@@ -32,6 +34,8 @@ export type Product = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
+  archived_at?: string | null;
+  archive_previous_status?: "active" | "draft" | null;
   created_at: string;
   category?: Category | null;
   product_images?: ProductImage[];
@@ -46,6 +50,7 @@ export type Review = {
   body: string;
   approved: boolean;
   moderation_status: "pending" | "approved" | "rejected" | "unpublished";
+  archived_at?: string | null;
   created_at: string;
   updated_at: string;
   product_name?: string | null;
@@ -59,6 +64,7 @@ export type Testimonial = {
   rating: number;
   sort_order: number;
   is_published: boolean;
+  archived_at?: string | null;
 };
 
 export type ShopEvent = {
@@ -71,6 +77,7 @@ export type ShopEvent = {
   end_time: string | null;
   image_url: string | null;
   is_published: boolean;
+  archived_at?: string | null;
 };
 
 export type OrderStatus =
@@ -139,3 +146,22 @@ export type CustomizationRequest = {
 };
 
 export type SiteContentMap = Record<string, string>;
+
+export type ArchiveKind =
+  | "products"
+  | "categories"
+  | "product_images"
+  | "reviews"
+  | "testimonials"
+  | "events"
+  | "admins";
+
+export type ArchiveEntry = {
+  kind: ArchiveKind;
+  id: string;
+  title: string;
+  detail: string;
+  archived_at: string;
+  image_url?: string | null;
+  previous_status?: "active" | "draft" | null;
+};

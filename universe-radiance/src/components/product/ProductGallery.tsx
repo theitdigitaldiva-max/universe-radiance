@@ -5,7 +5,9 @@ import { useState } from "react";
 import type { ProductImage } from "@/lib/types";
 
 export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
-  const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
+  const sorted = [...images]
+    .filter((image) => !image.archived_at)
+    .sort((a, b) => a.sort_order - b.sort_order);
   const [selected, setSelected] = useState(0);
   const current = sorted[selected];
 

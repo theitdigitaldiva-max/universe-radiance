@@ -11,6 +11,7 @@ export default async function AdminReviewsPage() {
   const { data } = await supabase
     .from("reviews")
     .select("*, products(name)")
+    .is("archived_at", null)
     .order("approved", { ascending: true })
     .order("created_at", { ascending: false });
 
@@ -25,7 +26,7 @@ export default async function AdminReviewsPage() {
     <div>
       <h1 className="font-serif text-3xl text-charcoal">Comments & Reviews</h1>
       <p className="mt-1 text-sm text-charcoal/60">
-        Approve, edit, reject, unpublish, or delete customer submissions. Only approved comments and reviews appear publicly.
+        Approve, edit, reject, unpublish, or archive customer submissions. Only approved comments and reviews appear publicly.
       </p>
       <div className="mt-6">
         <ReviewManager reviews={reviews} />

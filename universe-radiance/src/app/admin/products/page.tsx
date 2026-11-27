@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { DeleteButton, StatusBadge, Td, Th } from "@/components/admin/ui";
+import { DatabaseArchiveButton, StatusBadge, Td, Th } from "@/components/admin/ui";
 import { formatPeso } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,8 @@ export default async function AdminProductsPage() {
   const supabase = await createClient();
   const { data: products } = await supabase
     .from("products")
-    .select("*, category:categories(name), product_images(url, sort_order)")
+    .select("*, category:categories(name, archived_at), product_images(url, sort_order, archived_at)")
+    .is("archived_at", null)
     .order("created_at", { ascending: false });
 
   return (
@@ -31,9 +32,11 @@ export default async function AdminProductsPage() {
           </thead>
           <tbody className="divide-y divide-lavender/30">
             {(products ?? []).map((product) => {
-              const image = [...(product.product_images ?? [])].sort(
-                (a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order
-              )[0];
+              const image = [...(product.product_images ?? [])]
+                .filter((item: { archived_at?: string | null }) => !item.archived_at)
+                .sort(
+                  (a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order
+                )[0];
               return (
                 <tr key={product.id}>
                   <Td>
@@ -46,7 +49,7 @@ export default async function AdminProductsPage() {
                       <span className="font-medium text-charcoal">{product.name}</span>
                     </div>
                   </Td>
-                  <Td>{product.category?.name ?? "—"}</Td>
+                  <Td>{product.category && !product.category.archived_at ? product.category.name : "—"}</Td>
                   <Td>{formatPeso(Number(product.price))}</Td>
                   <Td>{product.stock > 0 ? product.stock : "Made to order"}</Td>
                   <Td>
@@ -62,7 +65,11 @@ export default async function AdminProductsPage() {
                       <Link href={`/admin/products/${product.id}`} className="text-xs uppercase tracking-wider text-plum hover:underline">
                         Edit
                       </Link>
-                      <DeleteButton table="products" id={product.id} />
+                      <DatabaseArchiveButton
+                        table="products"
+                        id={product.id}
+                        productStatus={product.status === "draft" ? "draft" : "active"}
+                      />
                     </div>
                   </Td>
                 </tr>

@@ -162,7 +162,6 @@ export function ProductForm({
           <select id="pf-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="input-field">
             <option value="active">Active</option>
             <option value="draft">Draft</option>
-            <option value="archived">Archived</option>
           </select>
         </div>
       </div>

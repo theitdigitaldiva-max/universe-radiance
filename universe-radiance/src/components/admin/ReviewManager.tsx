@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import type { Review } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { Stars } from "@/components/ui/Stars";
+import { DatabaseArchiveButton } from "./ui";
 
-type ReviewAction = "approve" | "reject" | "unpublish" | "delete";
+type ReviewAction = "approve" | "reject" | "unpublish";
 
 const STATUS_LABELS: Record<Review["moderation_status"], string> = {
   pending: "Pending Approval",
@@ -31,23 +32,17 @@ export function ReviewManager({ reviews }: { reviews: Review[] }) {
   const [error, setError] = useState("");
 
   const act = async (review: Review, action: ReviewAction) => {
-    if (action === "delete" && !window.confirm(`Delete the comment / review by ${review.author_name}? This cannot be undone.`)) {
-      return;
-    }
-
     setBusy(review.id + action);
     setError("");
     const supabase = createClient();
-    const { error: updateError } = action === "delete"
-      ? await supabase.from("reviews").delete().eq("id", review.id)
-      : await supabase.from("reviews").update(
-          action === "approve"
-            ? { approved: true, moderation_status: "approved" }
-            : {
-                approved: false,
-                moderation_status: action === "reject" ? "rejected" : "unpublished",
-              }
-        ).eq("id", review.id);
+    const { error: updateError } = await supabase.from("reviews").update(
+      action === "approve"
+        ? { approved: true, moderation_status: "approved" }
+        : {
+            approved: false,
+            moderation_status: action === "reject" ? "rejected" : "unpublished",
+          }
+    ).eq("id", review.id);
 
     setBusy(null);
     if (updateError) {
@@ -163,14 +158,11 @@ export function ReviewManager({ reviews }: { reviews: Review[] }) {
               >
                 Edit
               </button>
-              <button
-                type="button"
-                onClick={() => act(review, "delete")}
+              <DatabaseArchiveButton
+                table="reviews"
+                id={review.id}
                 disabled={busy !== null}
-                className="text-xs uppercase tracking-wider text-red-500 hover:underline disabled:opacity-40"
-              >
-                Delete
-              </button>
+              />
             </div>
           </div>
 

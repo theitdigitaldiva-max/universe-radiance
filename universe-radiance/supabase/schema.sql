@@ -13,6 +13,7 @@ create table if not exists public.categories (
   description text,
   image_url text,
   sort_order int not null default 0,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -34,6 +35,8 @@ create table if not exists public.products (
   is_featured boolean not null default false,
   is_new_arrival boolean not null default false,
   is_bestseller boolean not null default false,
+  archived_at timestamptz,
+  archive_previous_status text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -47,10 +50,14 @@ create table if not exists public.product_images (
   product_id uuid not null references public.products(id) on delete cascade,
   url text not null,
   alt text,
-  sort_order int not null default 0
+  sort_order int not null default 0,
+  archived_at timestamptz
 );
 
 create index if not exists product_images_product_idx on public.product_images(product_id);
+create index if not exists categories_archived_idx on public.categories(archived_at) where archived_at is not null;
+create index if not exists products_archived_idx on public.products(archived_at) where archived_at is not null;
+create index if not exists product_images_archived_idx on public.product_images(archived_at) where archived_at is not null;
 
 -- ---------- orders (order requests — no online payment) ----------
 create table if not exists public.orders (
@@ -124,6 +131,7 @@ create table if not exists public.reviews (
   body text not null,
   approved boolean not null default false,
   moderation_status text not null default 'pending' check (moderation_status in ('pending','approved','rejected','unpublished')),
+  archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -139,6 +147,7 @@ create table if not exists public.testimonials (
   rating int not null default 5 check (rating between 1 and 5),
   sort_order int not null default 0,
   is_published boolean not null default true,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -153,6 +162,7 @@ create table if not exists public.events (
   end_time text,
   image_url text,
   is_published boolean not null default true,
+  archived_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -175,6 +185,11 @@ on conflict (id) do nothing;
 -- Public can READ published data. Anyone can SUBMIT inquiries,
 -- customization requests and pending reviews. Only admins can write.
 -- ============================================================
+
+create index if not exists reviews_archived_idx on public.reviews(archived_at) where archived_at is not null;
+create index if not exists testimonials_archived_idx on public.testimonials(archived_at) where archived_at is not null;
+create index if not exists events_archived_idx on public.events(archived_at) where archived_at is not null;
+
 alter table public.categories enable row level security;
 alter table public.products enable row level security;
 alter table public.product_images enable row level security;
@@ -195,15 +210,22 @@ $$ select auth.role() = 'authenticated' and (
 ) $$;
 
 -- categories
-create policy "categories public read" on public.categories for select using (true);
+create policy "categories public read" on public.categories for select using (archived_at is null or public.is_signed_in());
 create policy "categories admin write" on public.categories for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- products
-create policy "products public read active" on public.products for select using (status = 'active' or public.is_signed_in());
+create policy "products public read active" on public.products for select using ((archived_at is null and status = 'active') or public.is_signed_in());
 create policy "products admin write" on public.products for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- product images
-create policy "product images public read" on public.product_images for select using (true);
+create policy "product images public read" on public.product_images for select using (
+  public.is_signed_in() or (
+    archived_at is null and exists (
+      select 1 from public.products p
+      where p.id = product_images.product_id and p.archived_at is null and p.status = 'active'
+    )
+  )
+);
 create policy "product images admin write" on public.product_images for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- orders: admin only; the storefront no longer creates orders
@@ -220,21 +242,31 @@ create policy "customization public insert" on public.customization_requests for
 create policy "customization admin all" on public.customization_requests for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- reviews: anyone submits pending content, public sees approved only, admins moderate
-create policy "reviews public read approved" on public.reviews for select using ((approved = true and moderation_status = 'approved') or public.is_signed_in());
-create policy "reviews public insert pending" on public.reviews for insert to anon, authenticated with check (approved = false and moderation_status = 'pending');
+create policy "reviews public read approved" on public.reviews for select using (
+  public.is_signed_in() or (
+    archived_at is null and approved = true and moderation_status = 'approved' and exists (
+      select 1 from public.products p
+      where p.id = reviews.product_id and p.archived_at is null and p.status = 'active'
+    )
+  )
+);
+create policy "reviews public insert pending" on public.reviews for insert to anon, authenticated with check (archived_at is null and approved = false and moderation_status = 'pending');
 create policy "reviews admin all" on public.reviews for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- testimonials
-create policy "testimonials public read" on public.testimonials for select using (is_published = true or public.is_signed_in());
+create policy "testimonials public read" on public.testimonials for select using (public.is_signed_in() or (archived_at is null and is_published = true));
 create policy "testimonials admin all" on public.testimonials for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- events
-create policy "events public read" on public.events for select using (is_published = true or public.is_signed_in());
+create policy "events public read" on public.events for select using (public.is_signed_in() or (archived_at is null and is_published = true));
 create policy "events admin all" on public.events for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- site content
 create policy "site content public read" on public.site_content for select using (true);
 create policy "site content admin write" on public.site_content for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
+
+revoke delete on public.categories, public.products, public.product_images,
+  public.reviews, public.testimonials, public.events from anon, authenticated;
 
 -- storage: public read, signed-in upload/update/delete
 create policy "images public read" on storage.objects for select using (bucket_id = 'images');

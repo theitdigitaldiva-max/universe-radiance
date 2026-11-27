@@ -16,7 +16,7 @@ Built with **Next.js 15 (App Router) · React · TypeScript · Tailwind CSS · S
 
 **Admin** (`/admin`, password-protected via Supabase Auth)
 - Dashboard with stats (pending orders, inquiries, custom requests, revenue)
-- Products: full CRUD, prices, inventory, flags, image upload to Supabase Storage
+- Products: create, edit, archive, and restore products, prices, inventory, flags, and image uploads to Supabase Storage
 - Categories, historical Orders, Inquiries (including product interest), Custom Requests, Comments & Reviews moderation, Events, Site Content + Testimonials
 
 ## One-time setup (Supabase)
@@ -26,11 +26,12 @@ Built with **Next.js 15 (App Router) · React · TypeScript · Tailwind CSS · S
 3. Open `supabase/schema.sql` from this project, copy the entire file, paste into the query editor, click **RUN**.
 4. Click **+ New query** again, open `supabase/seed.sql`, copy everything, paste, click **RUN**. (This loads the 10 starter products, categories, testimonials, events, and site text.)
 5. Existing projects must also run `supabase/migrations/20261127000000_interest_and_moderation.sql` once in the SQL Editor. It adds product-interest fields, optional ratings, moderation statuses, and tighter RLS policies without deleting existing data.
-6. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
+6. Before deploying the archive-enabled app, run `supabase/migrations/20261128000000_soft_archives.sql` once in the SQL Editor. It adds recoverable archives, hides archived records publicly, and removes hard-delete access.
+7. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
    - Copy the **Project URL** (looks like `https://abcdefghij.supabase.co`)
    - Copy the **Publishable key** (`sb_publishable_...`)
    - Copy the **Secret key** (`sb_secret_...`) for server-only admin features; never expose it in browser code
-7. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
+8. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
 
 The app retains the legacy environment-variable names for deployment compatibility, but their values must be the new publishable and secret keys. Do not use the retired `anon` or `service_role` JWT keys.
 
@@ -64,7 +65,7 @@ Open http://localhost:3000 — the storefront works immediately with your Supaba
 - **Edit anything:** announcement bar, hero text, about copy, contact details → Admin → Site Content.
 - **Add products:** Admin → Products → New Product → upload photos from your device.
 - **Product interest:** appears in Admin → Inquiries with the product, size, quantity, and customer contact details.
-- **Comments and reviews:** appear in Admin → Comments & Reviews as Pending Approval. Approve, edit, reject, unpublish, or delete them; only approved submissions appear on product pages.
+- **Comments and reviews:** appear in Admin → Comments & Reviews as Pending Approval. Approve, edit, reject, unpublish, or archive them; only approved submissions appear on product pages. Restore archived items from Admin → Archives.
 - **Historical orders:** remain available in Admin → Orders. New storefront orders are disabled.
 
 ## Notes

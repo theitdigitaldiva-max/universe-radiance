@@ -34,46 +34,129 @@ export function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export function DeleteButton({
+type ArchiveTable =
+  | "products"
+  | "categories"
+  | "product_images"
+  | "reviews"
+  | "testimonials"
+  | "events";
+
+export function ArchiveButton({
+  onArchive,
+  label = "Archive",
+  disabled = false,
+  className = "text-xs uppercase tracking-wider text-red-500 hover:underline",
+}: {
+  onArchive: () => Promise<void>;
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const confirmArchive = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await onArchive();
+      setOpen(false);
+    } catch {
+      setError("Could not archive this item. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setError("");
+          setOpen(true);
+        }}
+        disabled={disabled}
+        className={className}
+      >
+        {label}
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-charcoal/60 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busy) setOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="archive-confirm-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !busy) setOpen(false);
+            }}
+          >
+            <h2 id="archive-confirm-title" className="font-serif text-xl text-charcoal">
+              ARE YOU SURE YOU WANT TO ARCHIVE?
+            </h2>
+            <p className="mt-2 text-sm text-charcoal/60">
+              It will be hidden from the website and moved to Archives, where you can restore it.
+            </p>
+            {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setOpen(false)}
+                disabled={busy}
+                className="btn-outline !px-6 !py-2 text-xs"
+              >
+                NO
+              </button>
+              <button
+                type="button"
+                onClick={confirmArchive}
+                disabled={busy}
+                className="rounded-full bg-red-600 px-6 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-700 disabled:opacity-50"
+              >
+                {busy ? "ARCHIVING..." : "YES"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function DatabaseArchiveButton({
   table,
   id,
-  label = "Delete",
+  productStatus,
+  ...props
 }: {
-  table: string;
+  table: ArchiveTable;
   id: string;
-  label?: string;
-}) {
+  productStatus?: "active" | "draft";
+} & Omit<React.ComponentProps<typeof ArchiveButton>, "onArchive">) {
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
 
-  const handleDelete = async () => {
-    setBusy(true);
+  const archive = async () => {
     const supabase = createClient();
-    await supabase.from(table).delete().eq("id", id);
-    setBusy(false);
-    setConfirming(false);
+    const archivedAt = new Date().toISOString();
+    const payload = table === "products"
+      ? { archived_at: archivedAt, status: "archived", archive_previous_status: productStatus === "draft" ? "draft" : "active" }
+      : { archived_at: archivedAt };
+    const { error } = await supabase.from(table).update(payload).eq("id", id);
+    if (error) throw error;
     router.refresh();
   };
 
-  if (confirming) {
-    return (
-      <span className="inline-flex items-center gap-2">
-        <button onClick={handleDelete} disabled={busy} className="text-xs font-medium uppercase tracking-wider text-red-600 hover:underline">
-          {busy ? "Deleting..." : "Confirm"}
-        </button>
-        <button onClick={() => setConfirming(false)} className="text-xs uppercase tracking-wider text-charcoal/50 hover:underline">
-          Cancel
-        </button>
-      </span>
-    );
-  }
-
-  return (
-    <button onClick={() => setConfirming(true)} className="text-xs uppercase tracking-wider text-red-500 hover:underline">
-      {label}
-    </button>
-  );
+  return <ArchiveButton onArchive={archive} {...props} />;
 }
 
 export function Th({ children }: { children?: React.ReactNode }) {

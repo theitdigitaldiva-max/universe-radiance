@@ -10,7 +10,7 @@ export default async function AdminContentPage() {
   const supabase = await createClient();
   const [{ data: contentRows }, { data: testimonials }] = await Promise.all([
     supabase.from("site_content").select("key, value"),
-    supabase.from("testimonials").select("*").order("sort_order", { ascending: true }),
+    supabase.from("testimonials").select("*").is("archived_at", null).order("sort_order", { ascending: true }),
   ]);
 
   const content: Record<string, string> = {};

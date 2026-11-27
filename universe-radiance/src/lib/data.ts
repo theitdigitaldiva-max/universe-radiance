@@ -23,11 +23,19 @@ export async function getCategories(): Promise<Category[]> {
   const { data } = await supabase
     .from("categories")
     .select("*")
+    .is("archived_at", null)
     .order("sort_order", { ascending: true });
   return (data ?? []) as Category[];
 }
 
 const PRODUCT_SELECT = "*, category:categories(*), product_images(*)" as const;
+
+function withoutArchivedCategory(product: Product): Product {
+  return {
+    ...product,
+    category: product.category?.archived_at ? null : product.category,
+  };
+}
 
 export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
   const supabase = await createClient();
@@ -35,10 +43,11 @@ export async function getFeaturedProducts(limit = 4): Promise<Product[]> {
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("status", "active")
+    .is("archived_at", null)
     .eq("is_featured", true)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data ?? []) as Product[];
+  return (data ?? []).map((product) => withoutArchivedCategory(product as Product));
 }
 
 export async function getNewArrivals(limit = 4): Promise<Product[]> {
@@ -47,10 +56,11 @@ export async function getNewArrivals(limit = 4): Promise<Product[]> {
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("status", "active")
+    .is("archived_at", null)
     .eq("is_new_arrival", true)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data ?? []) as Product[];
+  return (data ?? []).map((product) => withoutArchivedCategory(product as Product));
 }
 
 export async function getBestsellers(limit = 4): Promise<Product[]> {
@@ -59,10 +69,11 @@ export async function getBestsellers(limit = 4): Promise<Product[]> {
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("status", "active")
+    .is("archived_at", null)
     .eq("is_bestseller", true)
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data ?? []) as Product[];
+  return (data ?? []).map((product) => withoutArchivedCategory(product as Product));
 }
 
 export type ShopFilters = {
@@ -81,7 +92,8 @@ export async function getProducts(filters: ShopFilters): Promise<Product[]> {
   let query = supabase
     .from("products")
     .select(PRODUCT_SELECT)
-    .eq("status", "active");
+    .eq("status", "active")
+    .is("archived_at", null);
 
   if (filters.category) {
     query = query.eq("category.slug", filters.category);
@@ -124,7 +136,7 @@ export async function getProducts(filters: ShopFilters): Promise<Product[]> {
   }
 
   const { data } = await query;
-  return (data ?? []) as Product[];
+  return (data ?? []).map((product) => withoutArchivedCategory(product as Product));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -134,8 +146,9 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     .select(PRODUCT_SELECT)
     .eq("slug", slug)
     .eq("status", "active")
+    .is("archived_at", null)
     .single();
-  return (data as Product) ?? null;
+  return data ? withoutArchivedCategory(data as Product) : null;
 }
 
 export async function getApprovedReviews(productId: string): Promise<Review[]> {
@@ -146,6 +159,7 @@ export async function getApprovedReviews(productId: string): Promise<Review[]> {
     .eq("product_id", productId)
     .eq("approved", true)
     .eq("moderation_status", "approved")
+    .is("archived_at", null)
     .order("created_at", { ascending: false });
   return (data ?? []) as Review[];
 }
@@ -159,6 +173,7 @@ export async function getRelatedProducts(
     .from("products")
     .select(PRODUCT_SELECT)
     .eq("status", "active")
+    .is("archived_at", null)
     .neq("id", product.id)
     .limit(limit);
 
@@ -169,7 +184,7 @@ export async function getRelatedProducts(
   }
 
   const { data } = await query;
-  return (data ?? []) as Product[];
+  return (data ?? []).map((product) => withoutArchivedCategory(product as Product));
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {
@@ -178,6 +193,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     .from("testimonials")
     .select("*")
     .eq("is_published", true)
+    .is("archived_at", null)
     .order("sort_order", { ascending: true });
   return (data ?? []) as Testimonial[];
 }
@@ -188,13 +204,14 @@ export async function getEvents(): Promise<ShopEvent[]> {
     .from("events")
     .select("*")
     .eq("is_published", true)
+    .is("archived_at", null)
     .order("event_date", { ascending: false });
   return (data ?? []) as ShopEvent[];
 }
 
 export function productImage(product: Product): string {
-  const images = [...(product.product_images ?? [])].sort(
-    (a, b) => a.sort_order - b.sort_order
-  );
+  const images = [...(product.product_images ?? [])]
+    .filter((image) => !image.archived_at)
+    .sort((a, b) => a.sort_order - b.sort_order);
   return images[0]?.url ?? "/images/hero-display.jpg";
 }

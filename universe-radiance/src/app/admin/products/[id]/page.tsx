@@ -18,8 +18,9 @@ export default async function EditProductPage({
       .from("products")
       .select("*, product_images(*)")
       .eq("id", id)
+      .is("archived_at", null)
       .single(),
-    supabase.from("categories").select("*").order("sort_order", { ascending: true }),
+    supabase.from("categories").select("*").is("archived_at", null).order("sort_order", { ascending: true }),
   ]);
 
   if (!product) notFound();

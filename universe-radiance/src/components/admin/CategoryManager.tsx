@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 import { ImageUploadField } from "./ImageUploadField";
+import { DatabaseArchiveButton } from "./ui";
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
   const router = useRouter();
@@ -46,12 +47,6 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     }
     setBusy(false);
     reset();
-    router.refresh();
-  };
-
-  const remove = async (id: string) => {
-    const supabase = createClient();
-    await supabase.from("categories").delete().eq("id", id);
     router.refresh();
   };
 
@@ -141,9 +136,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                     <button onClick={() => startEdit(category)} className="text-xs uppercase tracking-wider text-plum hover:underline">
                       Edit
                     </button>
-                    <button onClick={() => remove(category.id)} className="text-xs uppercase tracking-wider text-red-500 hover:underline">
-                      Delete
-                    </button>
+                    <DatabaseArchiveButton table="categories" id={category.id} />
                   </div>
                 </td>
               </tr>

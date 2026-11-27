@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { ProductImage } from "@/lib/types";
+import { DatabaseArchiveButton } from "./ui";
 
 export function ImageManager({
   productId,
@@ -69,14 +70,9 @@ export function ImageManager({
     refresh();
   };
 
-  const removeImage = async (id: string) => {
-    setBusy(true);
-    const supabase = createClient();
-    await supabase.from("product_images").delete().eq("id", id);
-    refresh();
-  };
-
-  const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
+  const sorted = [...images]
+    .filter((image) => !image.archived_at)
+    .sort((a, b) => a.sort_order - b.sort_order);
 
   return (
     <div className="card p-6">
@@ -87,13 +83,12 @@ export function ImageManager({
           {sorted.map((image) => (
             <div key={image.id} className="group relative aspect-square overflow-hidden rounded-xl bg-lavender/20">
               <Image src={image.url} alt={image.alt ?? "Product image"} fill sizes="150px" className="object-cover" />
-              <button
-                onClick={() => removeImage(image.id)}
+              <DatabaseArchiveButton
+                table="product_images"
+                id={image.id}
                 disabled={busy}
-                className="absolute inset-x-0 bottom-0 bg-charcoal/70 py-1 text-xs text-ivory opacity-0 transition group-hover:opacity-100"
-              >
-                Remove
-              </button>
+                className="absolute inset-x-0 bottom-0 bg-charcoal/70 py-1 text-xs normal-case tracking-normal text-ivory opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              />
             </div>
           ))}
         </div>

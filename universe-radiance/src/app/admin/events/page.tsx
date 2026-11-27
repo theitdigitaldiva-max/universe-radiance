@@ -10,6 +10,7 @@ export default async function AdminEventsPage() {
   const { data: events } = await supabase
     .from("events")
     .select("*")
+    .is("archived_at", null)
     .order("event_date", { ascending: false });
 
   return (

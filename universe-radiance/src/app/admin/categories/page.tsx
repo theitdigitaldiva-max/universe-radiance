@@ -10,6 +10,7 @@ export default async function AdminCategoriesPage() {
   const { data: categories } = await supabase
     .from("categories")
     .select("*")
+    .is("archived_at", null)
     .order("sort_order", { ascending: true });
 
   return (

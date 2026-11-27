@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Testimonial } from "@/lib/types";
+import { DatabaseArchiveButton } from "./ui";
 
 export function TestimonialManager({ testimonials }: { testimonials: Testimonial[] }) {
   const router = useRouter();
@@ -52,12 +53,6 @@ export function TestimonialManager({ testimonials }: { testimonials: Testimonial
     }
     setBusy(false);
     reset();
-    router.refresh();
-  };
-
-  const remove = async (id: string) => {
-    const supabase = createClient();
-    await supabase.from("testimonials").delete().eq("id", id);
     router.refresh();
   };
 
@@ -111,7 +106,7 @@ export function TestimonialManager({ testimonials }: { testimonials: Testimonial
               </div>
               <div className="flex shrink-0 gap-3">
                 <button onClick={() => startEdit(t)} className="text-xs uppercase tracking-wider text-plum hover:underline">Edit</button>
-                <button onClick={() => remove(t.id)} className="text-xs uppercase tracking-wider text-red-500 hover:underline">Delete</button>
+                <DatabaseArchiveButton table="testimonials" id={t.id} />
               </div>
             </div>
           </div>

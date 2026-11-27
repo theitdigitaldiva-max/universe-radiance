@@ -43,7 +43,7 @@ export default async function AdminLayout({
     await Promise.all([
       supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-      supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending"),
+      supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").is("archived_at", null),
     ]);
 
   const badges: Record<string, number | null> = {

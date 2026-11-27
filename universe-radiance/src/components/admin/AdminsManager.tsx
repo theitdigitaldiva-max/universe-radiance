@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ArchiveButton } from "./ui";
 
 type AdminUser = {
   id: string;
   email: string;
   created_at: string;
   last_sign_in_at: string | null;
+  archived_at?: string | null;
   is_you: boolean;
   is_superadmin: boolean;
 };
@@ -83,16 +85,18 @@ export function AdminsManager({
     await load();
   };
 
-  const removeAdmin = async (user: AdminUser) => {
+  const archiveAdmin = async (user: AdminUser) => {
     if (user.is_superadmin) return;
-    if (!window.confirm(`Remove admin access for ${user.email}? They will no longer be able to log in.`)) return;
-    const res = await fetch(`/api/admin-users?id=${encodeURIComponent(user.id)}`, { method: "DELETE" });
+    const res = await fetch("/api/admin-users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: user.id, archived: true }),
+    });
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error ?? "Could not delete that account.");
-      return;
+      throw new Error(data.error ?? "Could not archive that account.");
     }
-    setNotice(`${user.email} removed.`);
+    setNotice(`${user.email} archived. You can restore it from Archives.`);
     await load();
   };
 
@@ -140,7 +144,7 @@ export function AdminsManager({
       <div className="card p-8 text-center">
         <p className="font-medium text-charcoal">Only the super admin can manage admin accounts.</p>
         <p className="mt-1 text-sm text-charcoal/55">
-          Log in as {superadminEmail} to add or remove admins.
+          Log in as {superadminEmail} to add or archive admins.
         </p>
       </div>
     );
@@ -152,8 +156,8 @@ export function AdminsManager({
         <h2 className="font-serif text-2xl text-charcoal">Admin Accounts</h2>
         <p className="mt-1 mb-5 text-sm text-charcoal/55">
           Admins can manage products, orders, content, and inquiries. Only you
-          (the super admin) can add or remove admins — your own account cannot
-          be deleted.
+          (the super admin) can add or archive admins — your own account cannot
+          be archived.
         </p>
 
         <form onSubmit={addAdmin} className="card mb-6 grid gap-4 p-5 sm:grid-cols-[1fr_1fr_auto]">
@@ -209,17 +213,12 @@ export function AdminsManager({
                 </p>
                 {user.is_superadmin && (
                   <span className="badge mt-2 inline-block bg-gold/25 text-charcoal">
-                    Super admin — cannot be deleted
+                    Super admin — cannot be archived
                   </span>
                 )}
               </div>
               {!user.is_superadmin && (
-                <button
-                  onClick={() => removeAdmin(user)}
-                  className="text-xs uppercase tracking-wider text-red-500 hover:underline"
-                >
-                  Remove
-                </button>
+                <ArchiveButton onArchive={() => archiveAdmin(user)} />
               )}
             </div>
           ))}

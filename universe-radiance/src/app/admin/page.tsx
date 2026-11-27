@@ -21,12 +21,12 @@ export default async function AdminDashboardPage() {
     { data: recentOrders },
     { data: recentInquiries },
   ] = await Promise.all([
-    supabase.from("products").select("id", { count: "exact", head: true }),
-    supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active"),
+    supabase.from("products").select("id", { count: "exact", head: true }).is("archived_at", null),
+    supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active").is("archived_at", null),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("customization_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending"),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").is("archived_at", null),
     supabase.from("orders").select("total").eq("payment_status", "paid").neq("status", "cancelled"),
     supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(5),
     supabase.from("inquiries").select("*").order("created_at", { ascending: false }).limit(5),
@@ -64,6 +64,7 @@ export default async function AdminDashboardPage() {
           <Link href="/admin/events" className="btn-outline">+ Post an Event</Link>
           <Link href="/admin/orders" className="btn-outline">Check Orders</Link>
           <Link href="/admin/content" className="btn-outline">Edit Site Content</Link>
+          <Link href="/admin/archives" className="btn-outline">View Archives</Link>
         </div>
       </section>
 

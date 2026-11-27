@@ -59,6 +59,7 @@ export async function POST(request: Request) {
     .select("id, name")
     .eq("id", productId)
     .eq("status", "active")
+    .is("archived_at", null)
     .single();
 
   if (!product) {

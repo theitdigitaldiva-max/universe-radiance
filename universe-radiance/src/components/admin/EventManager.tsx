@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { ShopEvent } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 import { ImageUploadField } from "./ImageUploadField";
+import { DatabaseArchiveButton } from "./ui";
 
 export function EventManager({ events }: { events: ShopEvent[] }) {
   const router = useRouter();
@@ -71,12 +72,6 @@ export function EventManager({ events }: { events: ShopEvent[] }) {
     }
     setBusy(false);
     reset();
-    router.refresh();
-  };
-
-  const remove = async (id: string) => {
-    const supabase = createClient();
-    await supabase.from("events").delete().eq("id", id);
     router.refresh();
   };
 
@@ -147,7 +142,7 @@ export function EventManager({ events }: { events: ShopEvent[] }) {
             </div>
             <div className="flex gap-3">
               <button onClick={() => startEdit(event)} className="text-xs uppercase tracking-wider text-plum hover:underline">Edit</button>
-              <button onClick={() => remove(event.id)} className="text-xs uppercase tracking-wider text-red-500 hover:underline">Delete</button>
+              <DatabaseArchiveButton table="events" id={event.id} />
             </div>
           </div>
         ))}
