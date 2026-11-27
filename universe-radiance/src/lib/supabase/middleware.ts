@@ -30,8 +30,9 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isLoginPage = request.nextUrl.pathname === "/admin/login";
+  const isAuthPage = isLoginPage || request.nextUrl.pathname === "/admin/reset-password";
 
-  if (request.nextUrl.pathname.startsWith("/admin") && !isLoginPage && !user) {
+  if (request.nextUrl.pathname.startsWith("/admin") && !isAuthPage && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     const redirect = NextResponse.redirect(url);

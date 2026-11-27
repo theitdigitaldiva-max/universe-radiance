@@ -32,7 +32,7 @@ export function AdminShell({
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  if (pathname === "/admin/login") {
+  if (pathname === "/admin/login" || pathname === "/admin/reset-password") {
     return <>{children}</>;
   }
 

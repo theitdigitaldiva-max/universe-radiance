@@ -18,8 +18,11 @@ export default async function AdminLayout({
   } = await supabase.auth.getUser();
 
   const pathname = (await headers()).get("x-pathname") ?? "";
+  const isAuthPage = pathname === "/admin/login" || pathname === "/admin/reset-password";
 
-  if (!user && pathname !== "/admin/login") redirect("/admin/login");
+  if (isAuthPage) return <>{children}</>;
+
+  if (!user) redirect("/admin/login");
 
   if (user && !isAdminUser(user)) {
     return (
