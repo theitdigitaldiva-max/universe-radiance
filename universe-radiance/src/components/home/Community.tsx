@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ShopEvent, Testimonial } from "@/lib/types";
+import type { PublicSiteComment, ShopEvent, Testimonial } from "@/lib/types";
+import { SITE_COMMENT_TYPE_LABELS } from "@/lib/comment-options";
+import { AddCommentButton } from "@/components/comments/AddCommentButton";
 import { formatDate } from "@/lib/utils";
 import { Stars } from "@/components/ui/Stars";
 import { SectionHeading } from "./HomeSections";
@@ -25,6 +27,49 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
             </figure>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function PublishedCommentsSection({ comments }: { comments: PublicSiteComment[] }) {
+  return (
+    <section className="bg-white py-16">
+      <div className="container-site">
+        <SectionHeading eyebrow="Your Voice Matters" title="Join the Conversation" />
+        <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed text-charcoal/65">
+          Have a comment, feedback, suggestion, or question? We would love to hear it.
+          Messages appear here only after they are reviewed and published.
+        </p>
+        <div className="mt-7 text-center">
+          <AddCommentButton />
+        </div>
+        {comments.length > 0 ? (
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {comments.map((comment) => (
+              <article key={comment.id} className="card flex flex-col gap-4 p-7">
+                <div>
+                  <span className="badge bg-lavender/40 text-charcoal/70">
+                    {SITE_COMMENT_TYPE_LABELS[comment.comment_type]}
+                  </span>
+                </div>
+                <p className="flex-1 whitespace-pre-wrap font-serif text-lg leading-relaxed text-charcoal/90">
+                  “{comment.message}”
+                </p>
+                <footer className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-charcoal">{comment.name}</span>
+                  <time dateTime={comment.created_at} className="text-xs text-charcoal/50">
+                    {formatDate(comment.created_at.slice(0, 10))}
+                  </time>
+                </footer>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-10 text-center text-sm text-charcoal/50">
+            Be the first to share your thoughts.
+          </p>
+        )}
       </div>
     </section>
   );

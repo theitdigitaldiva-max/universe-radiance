@@ -39,17 +39,23 @@ export default async function AdminLayout({
     );
   }
 
-  const [{ count: pendingOrders }, { count: newInquiries }, { count: pendingReviews }] =
-    await Promise.all([
-      supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
-      supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-      supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").is("archived_at", null),
-    ]);
+  const [
+    { count: pendingOrders },
+    { count: newInquiries },
+    { count: pendingReviews },
+    { count: pendingWebsiteComments },
+  ] = await Promise.all([
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("reviews").select("id", { count: "exact", head: true }).eq("moderation_status", "pending").is("archived_at", null),
+    supabase.from("site_comments").select("id", { count: "exact", head: true }).eq("status", "pending").is("archived_at", null),
+  ]);
 
   const badges: Record<string, number | null> = {
     "/admin/orders": pendingOrders,
     "/admin/inquiries": newInquiries,
     "/admin/reviews": pendingReviews,
+    "/admin/comments": pendingWebsiteComments,
   };
 
   return (

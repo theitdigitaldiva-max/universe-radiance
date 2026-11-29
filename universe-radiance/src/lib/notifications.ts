@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
-export type NotificationType = "inquiry" | "custom" | "order" | "interest" | "review";
+export type NotificationType = "inquiry" | "custom" | "order" | "interest" | "review" | "site-comment";
 export type NotificationData = Record<string, unknown>;
 
 function escapeHtml(value: string): string {
@@ -55,6 +55,7 @@ export async function sendSiteNotification(
     order: "New order request on Universe Radiance",
     interest: "New product interest on Universe Radiance",
     review: "New comment / review on Universe Radiance",
+    "site-comment": "New website comment on Universe Radiance",
   };
 
   const fields: Array<[string, NotificationData[string]]> =
@@ -90,7 +91,15 @@ export async function sendSiteNotification(
               ["Phone", data.phone],
               ["Message", data.message],
             ]
-          : type === "review"
+          : type === "site-comment"
+            ? [
+                ["Type", data.type_label],
+                ["Name", data.name],
+                ["Email", data.email],
+                ["Phone", data.phone],
+                ["Message", data.message],
+              ]
+            : type === "review"
             ? [
                 ["Product", data.product_name],
                 ["Name", data.author_name],
@@ -108,7 +117,7 @@ export async function sendSiteNotification(
 
   const title = titles[type];
   const rows = fields.map(([label, value]) => row(label, value)).join("");
-  const subjectDetail = data.subject || data.product_name || data.title;
+  const subjectDetail = data.subject || data.product_name || data.title || data.type_label;
   const html = `
     <div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:24px;border:1px solid #e5e7eb;border-radius:12px;">
       <h1 style="font-size:20px;color:#3d2c3a;margin:0 0 16px;">${title}</h1>

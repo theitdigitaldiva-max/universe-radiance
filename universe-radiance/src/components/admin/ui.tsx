@@ -39,6 +39,7 @@ type ArchiveTable =
   | "categories"
   | "product_images"
   | "reviews"
+  | "site_comments"
   | "testimonials"
   | "events";
 

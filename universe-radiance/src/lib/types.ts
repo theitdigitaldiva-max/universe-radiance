@@ -56,6 +56,27 @@ export type Review = {
   product_name?: string | null;
 };
 
+export type SiteCommentType = "comment" | "feedback" | "suggestion" | "question";
+export type SiteCommentStatus = "pending" | "published" | "rejected" | "unpublished";
+
+export type SiteComment = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  comment_type: SiteCommentType;
+  message: string;
+  status: SiteCommentStatus;
+  archived_at?: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PublicSiteComment = Pick<
+  SiteComment,
+  "id" | "name" | "comment_type" | "message" | "created_at"
+>;
+
 export type Testimonial = {
   id: string;
   author_name: string;
@@ -152,6 +173,7 @@ export type ArchiveKind =
   | "categories"
   | "product_images"
   | "reviews"
+  | "site_comments"
   | "testimonials"
   | "events"
   | "admins";

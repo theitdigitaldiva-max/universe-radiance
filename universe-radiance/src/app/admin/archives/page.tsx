@@ -1,9 +1,10 @@
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { ArchivesManager } from "@/components/admin/ArchivesManager";
+import { SITE_COMMENT_TYPE_LABELS } from "@/lib/comment-options";
 import { isSuperadmin } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import type { ArchiveEntry } from "@/lib/types";
+import type { ArchiveEntry, SiteCommentType } from "@/lib/types";
 import { formatDate, formatPeso } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function AdminArchivesPage() {
     { data: categories },
     { data: images },
     { data: reviews },
+    { data: websiteComments },
     { data: testimonials },
     { data: events },
   ] = await Promise.all([
@@ -52,6 +54,11 @@ export default async function AdminArchivesPage() {
     supabase
       .from("reviews")
       .select("id, author_name, title, body, moderation_status, archived_at, product:products(name)")
+      .not("archived_at", "is", null)
+      .order("archived_at", { ascending: false }),
+    supabase
+      .from("site_comments")
+      .select("id, name, comment_type, message, status, archived_at")
       .not("archived_at", "is", null)
       .order("archived_at", { ascending: false }),
     supabase
@@ -96,6 +103,13 @@ export default async function AdminArchivesPage() {
       title: review.title || `Comment by ${review.author_name}`,
       detail: [relationName(review.product), summarize(review.body)].filter(Boolean).join(" · "),
       archived_at: review.archived_at,
+    })),
+    ...(websiteComments ?? []).map((comment) => ({
+      kind: "site_comments" as const,
+      id: comment.id,
+      title: `${SITE_COMMENT_TYPE_LABELS[comment.comment_type as SiteCommentType]} by ${comment.name}`,
+      detail: [`Restores as ${comment.status}`, summarize(comment.message)].join(" · "),
+      archived_at: comment.archived_at,
     })),
     ...(testimonials ?? []).map((testimonial) => ({
       kind: "testimonials" as const,

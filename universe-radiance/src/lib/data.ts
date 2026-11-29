@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   Category,
   Product,
+  PublicSiteComment,
   Review,
   ShopEvent,
   SiteContentMap,
@@ -196,6 +197,18 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     .is("archived_at", null)
     .order("sort_order", { ascending: true });
   return (data ?? []) as Testimonial[];
+}
+
+export async function getPublishedSiteComments(limit = 6): Promise<PublicSiteComment[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("site_comments")
+    .select("id, name, comment_type, message, created_at")
+    .eq("status", "published")
+    .is("archived_at", null)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as PublicSiteComment[];
 }
 
 export async function getEvents(): Promise<ShopEvent[]> {

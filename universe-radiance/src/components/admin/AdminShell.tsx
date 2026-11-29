@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/admin/inquiries", label: "Inquiries" },
   { href: "/admin/custom-requests", label: "Custom Requests" },
   { href: "/admin/reviews", label: "Comments & Reviews" },
+  { href: "/admin/comments", label: "Website Comments" },
   { href: "/admin/archives", label: "Archives" },
   { href: "/admin/events", label: "Events" },
   { href: "/admin/content", label: "Site Content" },

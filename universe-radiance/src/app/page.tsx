@@ -12,6 +12,7 @@ import {
 import {
   ContactCta,
   EventsPreview,
+  PublishedCommentsSection,
   TestimonialsSection,
 } from "@/components/home/Community";
 import {
@@ -20,6 +21,7 @@ import {
   getEvents,
   getFeaturedProducts,
   getNewArrivals,
+  getPublishedSiteComments,
   getSiteContent,
   getTestimonials,
 } from "@/lib/data";
@@ -28,13 +30,14 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const content = await getSiteContent();
-  const [categories, featured, newArrivals, bestsellers, testimonials, events] =
+  const [categories, featured, newArrivals, bestsellers, testimonials, publishedComments, events] =
     await Promise.all([
       getCategories(),
       getFeaturedProducts(4),
       getNewArrivals(4),
       getBestsellers(4),
       getTestimonials(),
+      getPublishedSiteComments(),
       getEvents(),
     ]);
 
@@ -119,6 +122,8 @@ export default async function HomePage() {
       />
 
       <TestimonialsSection testimonials={testimonials} />
+
+      <PublishedCommentsSection comments={publishedComments} />
 
       <EventsPreview events={events} />
 
