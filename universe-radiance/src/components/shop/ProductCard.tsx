@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-[11px] uppercase tracking-widest text-plum">
+        <p className="text-[11px] uppercase tracking-widest text-gold">
           {product.category?.name ?? "Bracelet"}
         </p>
         <Link href={`/product/${product.slug}`}>
