@@ -24,6 +24,8 @@ type FormState = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
+  show_description_on_card: boolean;
+  show_symbolism_on_card: boolean;
 };
 
 export function ProductForm({
@@ -51,6 +53,8 @@ export function ProductForm({
     is_featured: product?.is_featured ?? false,
     is_new_arrival: product?.is_new_arrival ?? false,
     is_bestseller: product?.is_bestseller ?? false,
+    show_description_on_card: product?.show_description_on_card ?? false,
+    show_symbolism_on_card: product?.show_symbolism_on_card ?? false,
   });
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
@@ -92,6 +96,8 @@ export function ProductForm({
       is_featured: form.is_featured,
       is_new_arrival: form.is_new_arrival,
       is_bestseller: form.is_bestseller,
+      show_description_on_card: form.show_description_on_card,
+      show_symbolism_on_card: form.show_symbolism_on_card,
     };
 
     const supabase = createClient();
@@ -169,10 +175,28 @@ export function ProductForm({
       <div className="mt-5">
         <label className="label-field" htmlFor="pf-desc">Description</label>
         <textarea id="pf-desc" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="input-field" />
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
+          <input
+            type="checkbox"
+            checked={form.show_description_on_card}
+            onChange={(e) => setForm({ ...form, show_description_on_card: e.target.checked })}
+            className="h-4 w-4 accent-plum"
+          />
+          Add in post — show this description on the product listings
+        </label>
       </div>
       <div className="mt-4">
         <label className="label-field" htmlFor="pf-symbolism">Traditional Symbolism</label>
         <textarea id="pf-symbolism" rows={2} value={form.symbolism} onChange={(e) => setForm({ ...form, symbolism: e.target.value })} className="input-field" />
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
+          <input
+            type="checkbox"
+            checked={form.show_symbolism_on_card}
+            onChange={(e) => setForm({ ...form, show_symbolism_on_card: e.target.checked })}
+            className="h-4 w-4 accent-plum"
+          />
+          Add in post — show this meaning on the product listings
+        </label>
       </div>
 
       <div className="mt-5">

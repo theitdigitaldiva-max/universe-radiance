@@ -48,6 +48,8 @@ create table if not exists public.products (
   is_featured boolean not null default false,
   is_new_arrival boolean not null default false,
   is_bestseller boolean not null default false,
+  show_description_on_card boolean not null default false,
+  show_symbolism_on_card boolean not null default false,
   archived_at timestamptz,
   archive_previous_status text,
   created_at timestamptz not null default now(),

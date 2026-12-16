@@ -45,6 +45,8 @@ export type Product = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
+  show_description_on_card?: boolean;
+  show_symbolism_on_card?: boolean;
   archived_at?: string | null;
   archive_previous_status?: "active" | "draft" | null;
   created_at: string;
