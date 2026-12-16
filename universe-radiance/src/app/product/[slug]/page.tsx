@@ -47,7 +47,7 @@ export default async function ProductPage({
         <span className="mx-2">/</span>
         <Link href="/shop" className="hover:text-plum">Shop</Link>
         <span className="mx-2">/</span>
-        <span className="text-plum">{product.name}</span>
+        <span className="text-gold">{product.name}</span>
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2">
@@ -65,7 +65,7 @@ export default async function ProductPage({
               {product.category.name}
             </Link>
           )}
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-charcoal sm:text-4xl">
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-gold sm:text-4xl">
             {product.name}
           </h1>
 

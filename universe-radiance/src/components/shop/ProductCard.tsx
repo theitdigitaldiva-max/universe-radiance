@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.category?.name ?? "Bracelet"}
         </p>
         <Link href={`/product/${product.slug}`}>
-          <h3 className="font-serif text-lg leading-snug text-charcoal hover:text-plum">
+          <h3 className="font-serif text-lg leading-snug text-gold hover:text-plum">
             {product.name}
           </h3>
         </Link>

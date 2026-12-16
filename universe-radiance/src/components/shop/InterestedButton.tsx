@@ -160,7 +160,7 @@ export function InterestedButton({
                 <Image src={image} alt={name} fill sizes="64px" className="object-cover" />
               </div>
               <div>
-                <p className="font-serif text-lg text-charcoal">{name}</p>
+                <p className="font-serif text-lg text-gold">{name}</p>
                 <p className="text-sm text-plum">{formatPeso(price)}</p>
               </div>
             </div>
