@@ -10,7 +10,13 @@ import { DatabaseArchiveButton } from "./ui";
 export function CategoryManager({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Category | null>(null);
-  const [form, setForm] = useState({ name: "", slug: "", description: "", is_featured: false });
+  const [form, setForm] = useState({
+    name: "",
+    slug: "",
+    description: "",
+    is_featured: false,
+    show_description_on_site: false,
+  });
   const [busy, setBusy] = useState(false);
 
   const startEdit = (category: Category) => {
@@ -20,12 +26,13 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       slug: category.slug,
       description: category.description ?? "",
       is_featured: Boolean(category.is_featured),
+      show_description_on_site: Boolean(category.show_description_on_site),
     });
   };
 
   const reset = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", description: "", is_featured: false });
+    setForm({ name: "", slug: "", description: "", is_featured: false, show_description_on_site: false });
   };
 
   const save = async (e: React.FormEvent) => {
@@ -37,6 +44,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       slug: form.slug.trim() || slugify(form.name),
       description: form.description.trim() || null,
       is_featured: form.is_featured,
+      show_description_on_site: form.show_description_on_site,
     };
     if (editing) {
       await supabase.from("categories").update(payload).eq("id", editing.id);
@@ -54,6 +62,15 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
   const toggleFeatured = async (category: Category, value: boolean) => {
     const supabase = createClient();
     await supabase.from("categories").update({ is_featured: value }).eq("id", category.id);
+    router.refresh();
+  };
+
+  const toggleShowOnSite = async (category: Category, value: boolean) => {
+    const supabase = createClient();
+    await supabase
+      .from("categories")
+      .update({ show_description_on_site: value })
+      .eq("id", category.id);
     router.refresh();
   };
 
@@ -96,6 +113,15 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
           <input
             type="checkbox"
+            checked={form.show_description_on_site}
+            onChange={(e) => setForm({ ...form, show_description_on_site: e.target.checked })}
+            className="h-4 w-4 accent-plum"
+          />
+          Show this description on the homepage collection tiles
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
+          <input
+            type="checkbox"
             checked={form.is_featured}
             onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
             className="h-4 w-4 accent-plum"
@@ -119,13 +145,14 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       </form>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[480px]">
+        <table className="w-full min-w-[620px]">
           <thead className="bg-lavender/15">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Name</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Slug</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Sort Order</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Featured</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Description on site</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50"></th>
             </tr>
           </thead>
@@ -142,6 +169,18 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                     onChange={(e) => toggleFeatured(category, e.target.checked)}
                     className="h-4 w-4 accent-plum"
                   />
+                </td>
+                <td className="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(category.show_description_on_site)}
+                    onChange={(e) => toggleShowOnSite(category, e.target.checked)}
+                    className="h-4 w-4 accent-plum"
+                    title={category.description ? undefined : "This collection has no description yet"}
+                  />
+                  {!category.description && (
+                    <span className="ml-2 text-xs text-charcoal/40">no text</span>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-3">

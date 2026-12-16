@@ -64,6 +64,11 @@ export function FeaturedCollectionBand({
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/15 to-transparent" />
               <div className="absolute bottom-0 p-6 text-ivory">
                 <h3 className="font-serif text-2xl">{category.name}</h3>
+                {category.show_description_on_site && category.description && (
+                  <p className="mt-1.5 max-w-md line-clamp-2 text-sm leading-snug text-ivory/90">
+                    {category.description}
+                  </p>
+                )}
                 <p className="mt-1 text-xs uppercase tracking-widest text-ivory/80">
                   Explore →
                 </p>
@@ -106,6 +111,11 @@ export function CollectionGrid({
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent" />
               <div className="absolute bottom-0 p-5 text-ivory">
                 <h3 className="font-serif text-xl">{category.name}</h3>
+                {category.show_description_on_site && category.description && (
+                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-ivory/85">
+                    {category.description}
+                  </p>
+                )}
                 <p className="mt-1 text-xs uppercase tracking-widest text-ivory/80">
                   Explore →
                 </p>

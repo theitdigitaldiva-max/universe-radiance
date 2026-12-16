@@ -14,6 +14,7 @@ create table if not exists public.categories (
   image_url text,
   sort_order int not null default 0,
   is_featured boolean not null default false,
+  show_description_on_site boolean not null default false,
   archived_at timestamptz,
   created_at timestamptz not null default now()
 );

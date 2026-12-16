@@ -30,11 +30,12 @@ Built with **Next.js 15 (App Router) · React · TypeScript · Tailwind CSS · S
 7. Before deploying website comments, run `supabase/migrations/20261130000000_site_comments.sql` once in the SQL Editor. It adds moderated homepage comments, private contact details, submission RLS, and recoverable archives.
 8. Before deploying featured collections, run `supabase/migrations/20261203000000_featured_collections.sql` once in the SQL Editor. It adds a `Featured` flag on collections and a `category_images` photo-history table so replaced display photos stay restorable.
 9. Before deploying the product-card "Add in post" text, run `supabase/migrations/20261216000000_card_text_flags.sql` once in the SQL Editor. It adds `show_description_on_card` and `show_symbolism_on_card` on products, both defaulting to off so existing cards look unchanged until you tick them.
-10. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
+10. Before deploying collection descriptions on the homepage, run `supabase/migrations/20261216120000_collection_description_flag.sql` once in the SQL Editor. It adds `show_description_on_site` on categories, off by default, so a collection's Description only appears on its homepage tile when you tick it.
+11. Get your API keys: click the gear icon **Project Settings** → **API Keys**.
    - Copy the **Project URL** (looks like `https://abcdefghij.supabase.co`)
    - Copy the **Publishable key** (`sb_publishable_...`)
    - Copy the **Secret key** (`sb_secret_...`) for server-only admin features; never expose it in browser code
-11. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
+12. Create your admin login: click **Authentication** in the left sidebar → **Add user** → **Create new user**. Enter the email and password you want for `/admin`. Click **Create user**.
 
 The app retains the legacy environment-variable names for deployment compatibility, but their values must be the new publishable and secret keys. Do not use the retired `anon` or `service_role` JWT keys.
 
@@ -45,7 +46,7 @@ The app retains the legacy environment-variable names for deployment compatibili
 3. Click **Add New...** → **Project** → **Import** the GitHub repository.
 4. Vercel auto-detects Next.js — no build settings to change.
 5. Before deploying, open **Environment Variables** and add:
-   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL from step 10 above
+   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL from step 11 above
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = your Publishable key (`sb_publishable_...`); the variable name is retained for compatibility
    - `SUPABASE_SERVICE_ROLE_KEY` = your Secret key (`sb_secret_...`), server-only; the variable name is retained for compatibility
    - `RESEND_API_KEY` = your Resend sending key for inquiry, product-interest, comment/review, and website-comment email notifications
@@ -64,9 +65,10 @@ Open http://localhost:3000 — the storefront works immediately with your Supaba
 
 ## Day-to-day use
 
-- **Manage the store:** visit `your-site.vercel.app/admin` and log in with the user you created in step 11.
+- **Manage the store:** visit `your-site.vercel.app/admin` and log in with the user you created in step 12.
 - **Edit anything:** announcement bar, hero text, about copy, contact details → Admin → Site Content.
 - **Collection display photos:** Admin → Site Content → Collection Display Photos → **Upload Photo** / **Replace Photo**. **Archive photo** hides it from the site; every photo you replace stays listed under **Recent photos** with a **Use this** button to bring it back. Tick **Show in Featured Collections band** to feature that collection on the homepage.
+- **Collection description:** Admin → Categories → tick **Show this description on the homepage collection tiles** (or use the **Description on site** tick column in the table). The collection's Description then appears under its name on both the Featured Collections band and the Shop by Collection grid, cut to two lines. Rows showing **no text** have an empty Description — write one first.
 - **Add products:** Admin → Products → New Product → upload photos from your device.
 - **Text on product cards ("Add in post"):** in Admin → Products, tick **Description** and/or **Symbolism** in the **Add in post** column, or tick the same boxes under each textarea in the product form. The product's Description then shows under its name in every listing, above the materials row, and the Traditional Symbolism shows below it. Both are off by default, and each is cut to a few lines on the card — the full text always stays on the product page.
 - **Product interest:** appears in Admin → Inquiries with the product, size, quantity, and customer contact details.
