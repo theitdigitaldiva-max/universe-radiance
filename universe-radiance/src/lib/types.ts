@@ -5,7 +5,18 @@ export type Category = {
   description: string | null;
   image_url: string | null;
   sort_order: number;
+  is_featured?: boolean;
   archived_at?: string | null;
+};
+
+export type CategoryImage = {
+  id: string;
+  category_id: string;
+  url: string;
+  is_current: boolean;
+  sort_order: number;
+  archived_at?: string | null;
+  created_at?: string;
 };
 
 export type ProductImage = {

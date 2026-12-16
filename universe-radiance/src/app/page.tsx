@@ -2,8 +2,9 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Hero } from "@/components/home/Hero";
 import {
   AboutPreview,
+  CollectionGrid,
   CustomizePromo,
-  FeaturedCollections,
+  FeaturedCollectionBand,
   Intro,
   NewArrivalsBestsellers,
   ShopSearchFeature,
@@ -19,6 +20,7 @@ import {
   getBestsellers,
   getCategories,
   getEvents,
+  getFeaturedCategories,
   getFeaturedProducts,
   getNewArrivals,
   getPublishedSiteComments,
@@ -30,9 +32,10 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const content = await getSiteContent();
-  const [categories, featured, newArrivals, bestsellers, testimonials, publishedComments, events] =
+  const [categories, featuredCategories, featured, newArrivals, bestsellers, testimonials, publishedComments, events] =
     await Promise.all([
       getCategories(),
+      getFeaturedCategories(),
       getFeaturedProducts(4),
       getNewArrivals(4),
       getBestsellers(4),
@@ -68,9 +71,15 @@ export default async function HomePage() {
         }
       />
 
-      <FeaturedCollections
-        eyebrow={content["collections_eyebrow"] ?? "Curated for You"}
-        title={content["collections_heading"] ?? "Featured Collections"}
+      <FeaturedCollectionBand
+        eyebrow={content["featured_band_eyebrow"] || "Handpicked"}
+        title={content["featured_band_heading"] || "Featured Collections"}
+        categories={featuredCategories}
+      />
+
+      <CollectionGrid
+        eyebrow={content["collections_eyebrow"] || "Curated for You"}
+        title={content["collections_heading"] || "Shop by Collection"}
         categories={categories}
       />
 

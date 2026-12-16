@@ -29,6 +29,17 @@ export async function getCategories(): Promise<Category[]> {
   return (data ?? []) as Category[];
 }
 
+export async function getFeaturedCategories(): Promise<Category[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("categories")
+    .select("*")
+    .is("archived_at", null)
+    .eq("is_featured", true)
+    .order("sort_order", { ascending: true });
+  return (data ?? []) as Category[];
+}
+
 const PRODUCT_SELECT = "*, category:categories(*), product_images(*)" as const;
 
 function withoutArchivedCategory(product: Product): Product {

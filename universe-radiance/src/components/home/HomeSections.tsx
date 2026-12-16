@@ -32,7 +32,51 @@ export function Intro({ text }: { text: string }) {
   );
 }
 
-export function FeaturedCollections({
+export function FeaturedCollectionBand({
+  eyebrow,
+  title,
+  categories,
+}: {
+  eyebrow: string;
+  title: string;
+  categories: Category[];
+}) {
+  if (categories.length === 0) return null;
+
+  return (
+    <section className="bg-ivory py-16">
+      <div className="container-site">
+        <SectionHeading eyebrow={eyebrow} title={title} />
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              href={`/shop?category=${category.slug}`}
+              className="group relative block aspect-[16/10] overflow-hidden rounded-2xl"
+            >
+              <Image
+                src={category.image_url ?? "/images/hero-display.jpg"}
+                alt={category.name}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/15 to-transparent" />
+              <div className="absolute bottom-0 p-6 text-ivory">
+                <h3 className="font-serif text-2xl">{category.name}</h3>
+                <p className="mt-1 text-xs uppercase tracking-widest text-ivory/80">
+                  Explore →
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CollectionGrid({
   eyebrow,
   title,
   categories,

@@ -13,8 +13,21 @@ create table if not exists public.categories (
   description text,
   image_url text,
   sort_order int not null default 0,
+  is_featured boolean not null default false,
   archived_at timestamptz,
   created_at timestamptz not null default now()
+);
+
+-- every photo ever used for a collection; categories.image_url stays the live one
+create table if not exists public.category_images (
+  id uuid primary key default uuid_generate_v4(),
+  category_id uuid not null references public.categories(id) on delete cascade,
+  url text not null,
+  is_current boolean not null default false,
+  sort_order int not null default 0,
+  archived_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 -- ---------- products ----------
@@ -55,6 +68,8 @@ create table if not exists public.product_images (
 );
 
 create index if not exists product_images_product_idx on public.product_images(product_id);
+create index if not exists category_images_category_idx on public.category_images(category_id, sort_order);
+create index if not exists categories_featured_idx on public.categories(is_featured) where archived_at is null and is_featured = true;
 create index if not exists categories_archived_idx on public.categories(archived_at) where archived_at is not null;
 create index if not exists products_archived_idx on public.products(archived_at) where archived_at is not null;
 create index if not exists product_images_archived_idx on public.product_images(archived_at) where archived_at is not null;
@@ -213,6 +228,7 @@ create index if not exists testimonials_archived_idx on public.testimonials(arch
 create index if not exists events_archived_idx on public.events(archived_at) where archived_at is not null;
 
 alter table public.categories enable row level security;
+alter table public.category_images enable row level security;
 alter table public.products enable row level security;
 alter table public.product_images enable row level security;
 alter table public.orders enable row level security;
@@ -261,6 +277,17 @@ grant execute on function public.submit_site_comment(text, text, text, text, tex
 -- categories
 create policy "categories public read" on public.categories for select using (archived_at is null or public.is_signed_in());
 create policy "categories admin write" on public.categories for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
+
+-- category display-photo history
+create policy "category images public read" on public.category_images for select using (
+  public.is_signed_in() or (
+    archived_at is null and exists (
+      select 1 from public.categories c
+      where c.id = category_images.category_id and c.archived_at is null
+    )
+  )
+);
+create policy "category images admin all" on public.category_images for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
 -- products
 create policy "products public read active" on public.products for select using ((archived_at is null and status = 'active') or public.is_signed_in());
@@ -323,7 +350,13 @@ create policy "events admin all" on public.events for all to authenticated using
 create policy "site content public read" on public.site_content for select using (true);
 create policy "site content admin write" on public.site_content for all to authenticated using (public.is_signed_in()) with check (public.is_signed_in());
 
+grant usage on schema public to anon, authenticated;
+grant select on public.category_images to anon, authenticated;
+grant insert, update on public.category_images to authenticated;
+grant all on public.category_images to service_role;
+
 revoke delete on public.categories, public.products, public.product_images,
+  public.category_images,
   public.reviews, public.site_comments, public.site_comment_details,
   public.testimonials, public.events from anon, authenticated;
 
@@ -351,6 +384,9 @@ create trigger orders_touch before update on public.orders for each row execute 
 
 drop trigger if exists site_content_touch on public.site_content;
 create trigger site_content_touch before update on public.site_content for each row execute function public.touch_updated_at();
+
+drop trigger if exists category_images_touch on public.category_images;
+create trigger category_images_touch before update on public.category_images for each row execute function public.touch_updated_at();
 
 drop trigger if exists reviews_touch on public.reviews;
 create trigger reviews_touch before update on public.reviews for each row execute function public.touch_updated_at();

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { CollectionDisplayManager } from "@/components/admin/CollectionDisplayManager";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { TestimonialManager } from "@/components/admin/TestimonialManager";
 
@@ -8,9 +9,16 @@ export const metadata = { title: "Site Content" };
 
 export default async function AdminContentPage() {
   const supabase = await createClient();
-  const [{ data: contentRows }, { data: testimonials }] = await Promise.all([
+  const [
+    { data: contentRows },
+    { data: testimonials },
+    { data: categories },
+    { data: categoryImages },
+  ] = await Promise.all([
     supabase.from("site_content").select("key, value"),
     supabase.from("testimonials").select("*").is("archived_at", null).order("sort_order", { ascending: true }),
+    supabase.from("categories").select("*").is("archived_at", null).order("sort_order", { ascending: true }),
+    supabase.from("category_images").select("*").order("sort_order", { ascending: false }),
   ]);
 
   const content: Record<string, string> = {};
@@ -29,6 +37,20 @@ export default async function AdminContentPage() {
           where each button links. Everything goes live immediately.
         </p>
         <ContentEditor content={content} />
+      </section>
+
+      <section>
+        <h2 className="mb-1 font-serif text-2xl text-charcoal">
+          Collection Display Photos
+        </h2>
+        <p className="mb-6 mt-1 text-sm text-charcoal/60">
+          The photo shown on each collection tile, plus which collections appear
+          in the Featured Collections band.
+        </p>
+        <CollectionDisplayManager
+          categories={categories ?? []}
+          images={categoryImages ?? []}
+        />
       </section>
 
       <section>

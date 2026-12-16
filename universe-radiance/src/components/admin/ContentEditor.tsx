@@ -38,8 +38,18 @@ const SECTIONS: Section[] = [
     fields: [{ key: "intro_text", label: "Intro text", type: "textarea" }],
   },
   {
-    title: "Featured Collections",
-    description: "The heading above your category tiles. The tiles themselves are managed under Categories.",
+    title: "Featured Collections Band",
+    description:
+      "The highlighted row shown above the full collection grid. Only collections ticked as Featured appear there — set the tick and the photo in Collection Display Photos below.",
+    fields: [
+      { key: "featured_band_eyebrow", label: "Small gold label" },
+      { key: "featured_band_heading", label: "Section heading" },
+    ],
+  },
+  {
+    title: "Shop by Collection Grid",
+    description:
+      "The heading above the full collection grid, which shows every collection. Photos and the Featured tick are set in Collection Display Photos below.",
     fields: [
       { key: "collections_eyebrow", label: "Small gold label" },
       { key: "collections_heading", label: "Section heading" },

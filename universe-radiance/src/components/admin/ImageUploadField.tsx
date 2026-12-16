@@ -9,11 +9,13 @@ export function ImageUploadField({
   value,
   folder,
   onChange,
+  removeLabel = "Remove",
 }: {
   label: string;
   value: string;
   folder: string;
   onChange: (url: string) => void;
+  removeLabel?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,7 +63,7 @@ export function ImageUploadField({
         </label>
         {value && (
           <button type="button" onClick={() => onChange("")} className="text-xs uppercase tracking-wider text-red-500 hover:underline">
-            Remove
+          {removeLabel}
           </button>
         )}
       </div>

@@ -5,13 +5,12 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/lib/types";
 import { slugify } from "@/lib/utils";
-import { ImageUploadField } from "./ImageUploadField";
 import { DatabaseArchiveButton } from "./ui";
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Category | null>(null);
-  const [form, setForm] = useState({ name: "", slug: "", description: "", image_url: "" });
+  const [form, setForm] = useState({ name: "", slug: "", description: "", is_featured: false });
   const [busy, setBusy] = useState(false);
 
   const startEdit = (category: Category) => {
@@ -20,13 +19,13 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       name: category.name,
       slug: category.slug,
       description: category.description ?? "",
-      image_url: category.image_url ?? "",
+      is_featured: Boolean(category.is_featured),
     });
   };
 
   const reset = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", description: "", image_url: "" });
+    setForm({ name: "", slug: "", description: "", is_featured: false });
   };
 
   const save = async (e: React.FormEvent) => {
@@ -37,16 +36,24 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       name: form.name.trim(),
       slug: form.slug.trim() || slugify(form.name),
       description: form.description.trim() || null,
-      image_url: form.image_url.trim() || null,
+      is_featured: form.is_featured,
     };
     if (editing) {
       await supabase.from("categories").update(payload).eq("id", editing.id);
     } else {
       const max = categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
-      await supabase.from("categories").insert({ ...payload, sort_order: max + 1 });
+      await supabase
+        .from("categories")
+        .insert({ ...payload, sort_order: max + 1 });
     }
     setBusy(false);
     reset();
+    router.refresh();
+  };
+
+  const toggleFeatured = async (category: Category, value: boolean) => {
+    const supabase = createClient();
+    await supabase.from("categories").update({ is_featured: value }).eq("id", category.id);
     router.refresh();
   };
 
@@ -86,23 +93,19 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
             className="input-field"
           />
         </div>
-        <div>
-          <ImageUploadField
-            label="Tile Photo"
-            value={form.image_url}
-            folder="categories"
-            onChange={(url) => setForm({ ...form, image_url: url })}
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
+          <input
+            type="checkbox"
+            checked={form.is_featured}
+            onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
+            className="h-4 w-4 accent-plum"
           />
-          <p className="mt-1 text-xs text-charcoal/45">
-            Or paste an image URL:{" "}
-            <input
-              value={form.image_url}
-              onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-              placeholder="/images/hero-display.jpg"
-              className="input-field mt-1"
-            />
-          </p>
-        </div>
+          Show in Featured Collections band
+        </label>
+        <p className="text-xs text-charcoal/45">
+          The display photo is set under Site Content &rarr; Collection Display
+          Photos, where you can also replace it or bring back an older one.
+        </p>
         <div className="flex gap-2">
           <button type="submit" disabled={busy} className="btn-primary !py-2 text-xs">
             {busy ? "Saving..." : editing ? "Save Changes" : "Add Category"}
@@ -122,6 +125,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Name</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Slug</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Sort Order</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Featured</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50"></th>
             </tr>
           </thead>
@@ -131,6 +135,14 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                 <td className="px-4 py-3 text-sm font-medium text-charcoal">{category.name}</td>
                 <td className="px-4 py-3 text-sm text-charcoal/60">{category.slug}</td>
                 <td className="px-4 py-3 text-sm text-charcoal/60">{category.sort_order}</td>
+                <td className="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(category.is_featured)}
+                    onChange={(e) => toggleFeatured(category, e.target.checked)}
+                    className="h-4 w-4 accent-plum"
+                  />
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-3">
                     <button onClick={() => startEdit(category)} className="text-xs uppercase tracking-wider text-plum hover:underline">
