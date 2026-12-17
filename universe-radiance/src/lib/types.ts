@@ -7,6 +7,7 @@ export type Category = {
   sort_order: number;
   is_featured?: boolean;
   show_description_on_site?: boolean;
+  display_on_site?: boolean;
   archived_at?: string | null;
 };
 

@@ -16,6 +16,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     description: "",
     is_featured: false,
     show_description_on_site: false,
+    display_on_site: true,
   });
   const [busy, setBusy] = useState(false);
 
@@ -27,12 +28,20 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       description: category.description ?? "",
       is_featured: Boolean(category.is_featured),
       show_description_on_site: Boolean(category.show_description_on_site),
+      display_on_site: category.display_on_site !== false,
     });
   };
 
   const reset = () => {
     setEditing(null);
-    setForm({ name: "", slug: "", description: "", is_featured: false, show_description_on_site: false });
+    setForm({
+      name: "",
+      slug: "",
+      description: "",
+      is_featured: false,
+      show_description_on_site: false,
+      display_on_site: true,
+    });
   };
 
   const save = async (e: React.FormEvent) => {
@@ -45,6 +54,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       description: form.description.trim() || null,
       is_featured: form.is_featured,
       show_description_on_site: form.show_description_on_site,
+      display_on_site: form.display_on_site,
     };
     if (editing) {
       await supabase.from("categories").update(payload).eq("id", editing.id);
@@ -70,6 +80,15 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
     await supabase
       .from("categories")
       .update({ show_description_on_site: value })
+      .eq("id", category.id);
+    router.refresh();
+  };
+
+  const toggleDisplayOnSite = async (category: Category, value: boolean) => {
+    const supabase = createClient();
+    await supabase
+      .from("categories")
+      .update({ display_on_site: value })
       .eq("id", category.id);
     router.refresh();
   };
@@ -113,6 +132,19 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
           <input
             type="checkbox"
+            checked={form.display_on_site}
+            onChange={(e) => setForm({ ...form, display_on_site: e.target.checked })}
+            className="h-4 w-4 accent-plum"
+          />
+          Display this collection on the website
+        </label>
+        <p className="-mt-2 text-xs text-charcoal/45">
+          Untick to hide the collection tile and its shop filter while it is empty.
+          Pieces already in this collection stay visible in the shop.
+        </p>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
+          <input
+            type="checkbox"
             checked={form.show_description_on_site}
             onChange={(e) => setForm({ ...form, show_description_on_site: e.target.checked })}
             className="h-4 w-4 accent-plum"
@@ -145,12 +177,13 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       </form>
 
       <div className="card overflow-x-auto">
-        <table className="w-full min-w-[620px]">
+        <table className="w-full min-w-[740px]">
           <thead className="bg-lavender/15">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Name</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Slug</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Sort Order</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Display on site</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Featured</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Description on site</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50"></th>
@@ -162,6 +195,18 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                 <td className="px-4 py-3 text-sm font-medium text-charcoal">{category.name}</td>
                 <td className="px-4 py-3 text-sm text-charcoal/60">{category.slug}</td>
                 <td className="px-4 py-3 text-sm text-charcoal/60">{category.sort_order}</td>
+                <td className="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    checked={category.display_on_site !== false}
+                    onChange={(e) => toggleDisplayOnSite(category, e.target.checked)}
+                    className="h-4 w-4 accent-plum"
+                    title="Untick to take this collection off the homepage tiles and shop filters"
+                  />
+                  {category.display_on_site === false && (
+                    <span className="ml-2 text-xs uppercase tracking-wider text-charcoal/45">hidden</span>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <input
                     type="checkbox"

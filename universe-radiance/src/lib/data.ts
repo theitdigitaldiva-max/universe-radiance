@@ -25,6 +25,7 @@ export async function getCategories(): Promise<Category[]> {
     .from("categories")
     .select("*")
     .is("archived_at", null)
+    .neq("display_on_site", false)
     .order("sort_order", { ascending: true });
   return (data ?? []) as Category[];
 }
@@ -36,6 +37,7 @@ export async function getFeaturedCategories(): Promise<Category[]> {
     .select("*")
     .is("archived_at", null)
     .eq("is_featured", true)
+    .neq("display_on_site", false)
     .order("sort_order", { ascending: true });
   return (data ?? []) as Category[];
 }

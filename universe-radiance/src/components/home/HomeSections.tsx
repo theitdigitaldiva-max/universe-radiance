@@ -90,6 +90,8 @@ export function CollectionGrid({
   title: string;
   categories: Category[];
 }) {
+  if (categories.length === 0) return null;
+
   return (
     <section className="bg-white py-16">
       <div className="container-site">
