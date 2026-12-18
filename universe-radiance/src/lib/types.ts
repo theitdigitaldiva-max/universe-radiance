@@ -37,6 +37,7 @@ export type Product = {
   description: string;
   gemstones: string[];
   symbolism: string;
+  affirmation?: string;
   category_id: string | null;
   price: number;
   compare_at_price: number | null;
@@ -47,8 +48,6 @@ export type Product = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
-  show_description_on_card?: boolean;
-  show_symbolism_on_card?: boolean;
   archived_at?: string | null;
   archive_previous_status?: "active" | "draft" | null;
   created_at: string;

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { DatabaseArchiveButton, StatusBadge, Td, Th } from "@/components/admin/ui";
-import { CardTextFlags } from "@/components/admin/CardTextFlags";
 import { formatPeso } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +27,7 @@ export default async function AdminProductsPage() {
         <table className="w-full min-w-[860px]">
           <thead className="bg-lavender/15">
             <tr>
-              <Th>Product</Th><Th>Category</Th><Th>Price</Th><Th>Stock</Th><Th>Flags</Th><Th>Add in post</Th><Th>Status</Th><Th></Th>
+              <Th>Product</Th><Th>Category</Th><Th>Price</Th><Th>Stock</Th><Th>Flags</Th><Th>Status</Th><Th></Th>
             </tr>
           </thead>
           <tbody className="divide-y divide-lavender/30">
@@ -60,13 +59,6 @@ export default async function AdminProductsPage() {
                       {product.is_bestseller && <span className="badge">Bestseller</span>}
                     </div>
                   </Td>
-                  <Td>
-                    <CardTextFlags
-                      productId={product.id}
-                      description={!!product.show_description_on_card}
-                      symbolism={!!product.show_symbolism_on_card}
-                    />
-                  </Td>
                   <Td><StatusBadge status={product.status} /></Td>
                   <Td>
                     <div className="flex items-center gap-3">
@@ -84,7 +76,7 @@ export default async function AdminProductsPage() {
               );
             })}
             {products?.length === 0 && (
-              <tr><Td colSpan={8} className="py-10 text-center text-charcoal/50">No products yet — create your first one.</Td></tr>
+              <tr><Td colSpan={7} className="py-10 text-center text-charcoal/50">No products yet — create your first one.</Td></tr>
             )}
           </tbody>
         </table>

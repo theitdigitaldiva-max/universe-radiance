@@ -40,6 +40,7 @@ create table if not exists public.products (
   description text not null default '',
   gemstones text[] not null default '{}',
   symbolism text not null default '',
+  affirmation text not null default '',
   category_id uuid references public.categories(id) on delete set null,
   price numeric(10,2) not null check (price >= 0),
   compare_at_price numeric(10,2),

@@ -8,8 +8,7 @@ import { InterestedButton } from "./InterestedButton";
 export function ProductCard({ product }: { product: Product }) {
   const image = productImage(product);
   const inStock = product.stock > 0;
-  const cardDescription = product.show_description_on_card ? product.description?.trim() : "";
-  const cardSymbolism = product.show_symbolism_on_card ? product.symbolism?.trim() : "";
+  const affirmation = product.affirmation?.trim() ?? "";
 
   return (
     <div className="card group flex flex-col">
@@ -37,11 +36,8 @@ export function ProductCard({ product }: { product: Product }) {
             {product.name}
           </h3>
         </Link>
-        {cardDescription && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-charcoal/70">{cardDescription}</p>
-        )}
-        {cardSymbolism && (
-          <p className="line-clamp-2 text-xs italic leading-relaxed text-plum/75">{cardSymbolism}</p>
+        {affirmation && (
+          <p className="text-sm italic leading-relaxed text-plum/80">{affirmation}</p>
         )}
         <p className="text-xs text-charcoal/60">{product.gemstones.join(" · ")}</p>
 

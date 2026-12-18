@@ -11,6 +11,7 @@ type FormState = {
   name: string;
   slug: string;
   description: string;
+  affirmation: string;
   symbolism: string;
   category_id: string;
   price: string;
@@ -24,8 +25,6 @@ type FormState = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
-  show_description_on_card: boolean;
-  show_symbolism_on_card: boolean;
 };
 
 export function ProductForm({
@@ -40,6 +39,7 @@ export function ProductForm({
     name: product?.name ?? "",
     slug: product?.slug ?? "",
     description: product?.description ?? "",
+    affirmation: product?.affirmation ?? "",
     symbolism: product?.symbolism ?? "",
     category_id: product?.category_id ?? "",
     price: product ? String(product.price) : "",
@@ -53,8 +53,6 @@ export function ProductForm({
     is_featured: product?.is_featured ?? false,
     is_new_arrival: product?.is_new_arrival ?? false,
     is_bestseller: product?.is_bestseller ?? false,
-    show_description_on_card: product?.show_description_on_card ?? false,
-    show_symbolism_on_card: product?.show_symbolism_on_card ?? false,
   });
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
@@ -84,6 +82,7 @@ export function ProductForm({
       name: form.name.trim(),
       slug,
       description: form.description.trim(),
+      affirmation: form.affirmation.trim(),
       symbolism: form.symbolism.trim(),
       category_id: form.category_id || null,
       price: Number(form.price) || 0,
@@ -96,8 +95,6 @@ export function ProductForm({
       is_featured: form.is_featured,
       is_new_arrival: form.is_new_arrival,
       is_bestseller: form.is_bestseller,
-      show_description_on_card: form.show_description_on_card,
-      show_symbolism_on_card: form.show_symbolism_on_card,
     };
 
     const supabase = createClient();
@@ -175,28 +172,24 @@ export function ProductForm({
       <div className="mt-5">
         <label className="label-field" htmlFor="pf-desc">Description</label>
         <textarea id="pf-desc" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="input-field" />
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
-          <input
-            type="checkbox"
-            checked={form.show_description_on_card}
-            onChange={(e) => setForm({ ...form, show_description_on_card: e.target.checked })}
-            className="h-4 w-4 accent-plum"
-          />
-          Add in post — show this description on the product listings
-        </label>
+        <p className="mt-1 text-xs text-charcoal/45">
+          Shown in full on the product page. Listing cards no longer print this paragraph.
+        </p>
+      </div>
+      <div className="mt-4">
+        <label className="label-field" htmlFor="pf-affirmation">Affirmation</label>
+        <textarea id="pf-affirmation" rows={2} value={form.affirmation} onChange={(e) => setForm({ ...form, affirmation: e.target.value })} className="input-field" />
+        <p className="mt-1 text-xs text-charcoal/45">
+          The only message shown on the product listing cards, and it always prints in full.
+          Keep it to one sentence; clear it to leave the card without a message.
+        </p>
       </div>
       <div className="mt-4">
         <label className="label-field" htmlFor="pf-symbolism">Traditional Symbolism</label>
         <textarea id="pf-symbolism" rows={2} value={form.symbolism} onChange={(e) => setForm({ ...form, symbolism: e.target.value })} className="input-field" />
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">
-          <input
-            type="checkbox"
-            checked={form.show_symbolism_on_card}
-            onChange={(e) => setForm({ ...form, show_symbolism_on_card: e.target.checked })}
-            className="h-4 w-4 accent-plum"
-          />
-          Add in post — show this meaning on the product listings
-        </label>
+        <p className="mt-1 text-xs text-charcoal/45">
+          Shown under Gemstones on the product page.
+        </p>
       </div>
 
       <div className="mt-5">
