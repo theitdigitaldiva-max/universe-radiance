@@ -110,7 +110,15 @@ export async function getProducts(filters: ShopFilters): Promise<Product[]> {
     .is("archived_at", null);
 
   if (filters.category) {
-    query = query.eq("category.slug", filters.category);
+    // Filtering the embedded category directly would only blank the embed and
+    // still return every product, so resolve the slug to its id first.
+    const { data: matched } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("slug", filters.category)
+      .maybeSingle();
+    if (!matched) return [];
+    query = query.eq("category_id", matched.id);
   }
   if (filters.gemstone) {
     query = query.contains("gemstones", [filters.gemstone]);
