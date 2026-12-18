@@ -9,8 +9,8 @@ Built with **Next.js 15 (App Router) · React · TypeScript · Tailwind CSS · S
 **Storefront**
 - Homepage: announcement bar, hero, intro, featured collections band, collection grid, search & discover, new arrivals, bestsellers, custom-order promo, about, testimonials, moderated website comments, events, contact CTA, Instagram grid, footer
 - `/shop` — product listing with filters (category, gemstone, color, price range, availability) + search + sorting
-- `/product/[slug]` — gallery, price, description, gemstone symbolism, size & quantity selection, stock status, **Interested** inquiry form, related products, and moderated customer comments/reviews with optional ratings
-- No cart, checkout, or online payment. Customers send an interest request and the shop follows up personally.
+- `/product/[slug]` — gallery, price, description, gemstone symbolism, size & quantity selection, stock status, **Inquire** popup form, related products, and moderated customer comments/reviews with optional ratings
+- No cart, checkout, or online payment. Customers tap **Inquire** and the shop follows up personally.
 - `/customize` — bespoke bracelet request form
 - `/about`, `/events`, `/contact` — inquiry form
 
@@ -73,7 +73,7 @@ Open http://localhost:3000 — the storefront works immediately with your Supaba
 - **Hide a collection:** Admin → Categories → untick **Display on site** in the table (the row is marked **hidden**). The collection drops off the Shop by Collection grid, the Featured Collections band, and the Category list in the shop filters — useful while a collection has no pieces yet. Tick it again to bring it back. Pieces already filed under that collection stay visible and reachable, and the collection still appears in Admin → Products.
 - **Add products:** Admin → Products → New Product → upload photos from your device.
 - **Text on product cards ("Add in post"):** in Admin → Products, tick **Description** and/or **Symbolism** in the **Add in post** column, or tick the same boxes under each textarea in the product form. The product's Description then shows under its name in every listing, above the materials row, and the Traditional Symbolism shows below it. Both are off by default, and each is cut to a few lines on the card — the full text always stays on the product page.
-- **Product interest:** appears in Admin → Inquiries with the product, size, quantity, and customer contact details.
+- **Product inquiries (the Inquire button):** appear in Admin → Inquiries with the product, size, quantity, and customer contact details.
 - **Comments and reviews:** appear in Admin → Comments & Reviews as Pending Approval. Approve, edit, reject, unpublish, or archive them; only approved submissions appear on product pages. Restore archived items from Admin → Archives.
 - **Website comments:** visitors use **Add Comment** on the homepage to send comments, feedback, suggestions, or questions. They stay private and pending in Admin → Website Comments until an admin publishes them. Contact details are never shown publicly. Archived comments can be restored from Admin → Archives.
 - **Historical orders:** remain available in Admin → Orders. New storefront orders are disabled.

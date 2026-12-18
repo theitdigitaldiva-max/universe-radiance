@@ -25,7 +25,7 @@ export function InterestedButton({
   initialSize,
   initialQuantity = 1,
   className = "btn-outline flex-1",
-  label = "Interested",
+  label = "Inquire",
 }: Props) {
   const titleId = useId();
   const nameId = useId();
@@ -143,7 +143,7 @@ export function InterestedButton({
           >
             <div className="flex items-start justify-between gap-4">
               <h2 id={titleId} className="font-serif text-2xl text-charcoal">
-                {status === "done" ? "Interest Sent" : "Interested in This Piece?"}
+                {status === "done" ? "Inquiry Sent" : "Inquire About This Piece?"}
               </h2>
               <button
                 type="button"
@@ -173,7 +173,7 @@ export function InterestedButton({
                   </svg>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-charcoal/70">
-                  Thank you! Your interest has been saved and the shop has been notified.
+                  Thank you! Your inquiry has been saved and the shop has been notified.
                 </p>
                 <button type="button" onClick={close} className="btn-primary mt-6">
                   Done
@@ -273,7 +273,7 @@ export function InterestedButton({
                 />
                 {status === "error" && <p className="text-sm text-red-600">{error}</p>}
                 <button type="submit" disabled={status === "submitting"} className="btn-primary w-full">
-                  {status === "submitting" ? "Sending..." : "Send Interest"}
+                  {status === "submitting" ? "Sending..." : "Send Inquiry"}
                 </button>
                 <p className="text-center text-xs text-charcoal/45">No payment or checkout is required.</p>
               </form>
