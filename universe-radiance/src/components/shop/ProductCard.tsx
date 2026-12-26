@@ -8,7 +8,8 @@ import { InterestedButton } from "./InterestedButton";
 export function ProductCard({ product }: { product: Product }) {
   const image = productImage(product);
   const inStock = product.stock > 0;
-  const affirmation = product.affirmation?.trim() ?? "";
+  const affirmation =
+    product.show_affirmation_on_card !== false ? product.affirmation?.trim() ?? "" : "";
 
   return (
     <div className="card group flex flex-col">

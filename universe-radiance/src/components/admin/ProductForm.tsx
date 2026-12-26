@@ -25,6 +25,7 @@ type FormState = {
   is_featured: boolean;
   is_new_arrival: boolean;
   is_bestseller: boolean;
+  show_affirmation_on_card: boolean;
 };
 
 export function ProductForm({
@@ -53,6 +54,7 @@ export function ProductForm({
     is_featured: product?.is_featured ?? false,
     is_new_arrival: product?.is_new_arrival ?? false,
     is_bestseller: product?.is_bestseller ?? false,
+    show_affirmation_on_card: product?.show_affirmation_on_card ?? true,
   });
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const [error, setError] = useState("");
@@ -95,6 +97,7 @@ export function ProductForm({
       is_featured: form.is_featured,
       is_new_arrival: form.is_new_arrival,
       is_bestseller: form.is_bestseller,
+      show_affirmation_on_card: form.show_affirmation_on_card,
     };
 
     const supabase = createClient();
@@ -180,8 +183,9 @@ export function ProductForm({
         <label className="label-field" htmlFor="pf-affirmation">Affirmation</label>
         <textarea id="pf-affirmation" rows={2} value={form.affirmation} onChange={(e) => setForm({ ...form, affirmation: e.target.value })} className="input-field" />
         <p className="mt-1 text-xs text-charcoal/45">
-          The only message shown on the product listing cards, and it always prints in full.
-          Keep it to one sentence; clear it to leave the card without a message.
+          The message shown on the product listing cards while the{" "}
+          <strong className="font-medium text-charcoal/65">Affirmation on listings</strong> tick
+          below is on. It always prints in full, so keep it to one sentence.
         </p>
       </div>
       <div className="mt-4">
@@ -265,6 +269,7 @@ export function ProductForm({
             ["is_featured", "Featured on homepage"],
             ["is_new_arrival", "New arrival"],
             ["is_bestseller", "Bestseller"],
+            ["show_affirmation_on_card", "Affirmation on listings"],
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="flex cursor-pointer items-center gap-2 text-sm text-charcoal/80">

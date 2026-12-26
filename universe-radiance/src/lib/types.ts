@@ -38,6 +38,7 @@ export type Product = {
   gemstones: string[];
   symbolism: string;
   affirmation?: string;
+  show_affirmation_on_card?: boolean;
   category_id: string | null;
   price: number;
   compare_at_price: number | null;
