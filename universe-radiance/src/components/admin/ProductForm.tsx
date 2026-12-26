@@ -109,7 +109,7 @@ export function ProductForm({
       setStatus("error");
       setError(
         result.error.code === "23505"
-          ? "A product with this slug already exists. Change the slug."
+          ? "A product with this URL name already exists. Change the URL name."
           : "Could not save the product. Please try again."
       );
       return;
@@ -138,7 +138,7 @@ export function ProductForm({
           />
         </div>
         <div>
-          <label className="label-field" htmlFor="pf-slug">Slug *</label>
+          <label className="label-field" htmlFor="pf-slug">URL name *</label>
           <input id="pf-slug" required value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="input-field" />
         </div>
         <div>

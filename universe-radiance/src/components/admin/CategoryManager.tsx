@@ -110,7 +110,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
           />
         </div>
         <div>
-          <label className="label-field" htmlFor="cat-slug">Slug</label>
+          <label className="label-field" htmlFor="cat-slug">URL name</label>
           <input
             id="cat-slug"
             value={form.slug}
@@ -181,7 +181,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
           <thead className="bg-lavender/15">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Slug</th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">URL name</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Sort Order</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Display on site</th>
               <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-widest text-charcoal/50">Featured</th>
